@@ -8,6 +8,17 @@ import numpy as np
 
 from app.perception.keypoints import FLIP_MAP, NUM_KEYPOINTS
 
+
+def mask_outside_crop(keypoints: np.ndarray, visibility: np.ndarray, width: int, height: int) -> np.ndarray:
+    """Mark keypoints transformed outside crop bounds as out-of-frame (-1)."""
+    if width <= 0 or height <= 0 or len(keypoints) != len(visibility):
+        raise ValueError("Invalid crop dimensions or mismatched keypoint and visibility counts")
+    result = visibility.copy()
+    for i, (x, y) in enumerate(keypoints):
+        if not (0 <= x < width and 0 <= y < height):
+            result[i] = -1
+    return result
+
 TransformFn = Callable[[np.ndarray, np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray, np.ndarray]]
 
 _ALBUMENTATIONS_IMPORT_ERROR = (
@@ -19,11 +30,17 @@ _ALBUMENTATIONS_IMPORT_ERROR = (
 class TrainTransform:
     # class wrapper for train augmentations so dataloader workers can pickle it on Windows
 
-    def __init__(self, aug_config: dict[str, Any], input_size: int) -> None:
+    def __init__(self, aug_config: dict[str, Any], input_size: int, seed: int | None = None) -> None:
         # store config and lazy init the pipeline later
         self.aug_config = aug_config
         self.input_size = input_size
+        self.seed = seed
         self._pipeline: Any | None = None
+
+    def set_worker_seed(self, seed: int) -> None:
+        """Rebuild a worker-local pipeline with PyTorch's per-worker seed."""
+        self.seed = int(seed) % (2**32)
+        self._pipeline = None
 
     def __getstate__(self) -> dict[str, Any]:
         # drop the pipeline before Pickling so each worker rebuilds it from config
@@ -40,7 +57,7 @@ class TrainTransform:
 
         aug_config = self.aug_config
         color = aug_config["color_jitter"]
-        return A.Compose(
+        pipeline = A.Compose(
             [
                 A.HorizontalFlip(p=aug_config["hflip_p"]),
                 A.Affine(
@@ -67,6 +84,11 @@ class TrainTransform:
             ],
             keypoint_params=A.KeypointParams(format="xy", remove_invisible=False),
         )
+        if self.seed is not None:
+            if not hasattr(pipeline, "set_random_seed"):
+                raise RuntimeError("Seeded augmentation requires Albumentations with Compose.set_random_seed")
+            pipeline.set_random_seed(self.seed)
+        return pipeline
 
     def __call__(
         self, image: np.ndarray, keypoints_xy: np.ndarray, visibility: np.ndarray
@@ -85,7 +107,9 @@ class TrainTransform:
             raise RuntimeError(
                 f"Albumentations returned {out_keypoints.shape[0]} keypoints, expected {keypoints_xy.shape[0]}."
             )
-        return out_image, out_keypoints, visibility
+        height, width = out_image.shape[:2]
+        out_visibility = mask_outside_crop(out_keypoints, visibility, width, height)
+        return out_image, out_keypoints, out_visibility
 
 
 class EvalTransform:
@@ -98,9 +122,9 @@ class EvalTransform:
         return image, keypoints_xy, visibility
 
 
-def build_train_transform(aug_config: dict[str, Any], input_size: int) -> TransformFn:
+def build_train_transform(aug_config: dict[str, Any], input_size: int, seed: int | None = None) -> TransformFn:
     # helper to return a picklable train transform instance
-    return TrainTransform(aug_config, input_size)
+    return TrainTransform(aug_config, input_size, seed=seed)
 
 
 def build_eval_transform() -> TransformFn:

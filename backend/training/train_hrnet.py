@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import logging
 import time
 from pathlib import Path
@@ -16,8 +17,8 @@ from torch.utils.data import DataLoader
 
 from app.perception.heatmap import soft_argmax
 from app.perception.hrnet import HRNetKeypointDetector
-from training.dataset import BettaKeypointDataset
 from app.perception.keypoints import KEYPOINT_SHORT_CODES
+from training.dataset import BettaKeypointDataset
 from training.losses import gaussian_nll_loss, heatmap_kl_loss
 from training.metrics.uncertainty_metrics import gaussian_nll_numpy, mahalanobis_coverage
 from training.splitting import load_splits
@@ -28,6 +29,57 @@ from training.utils.logging import MetricCSVLogger, create_run_dir
 from training.utils.seed import seed_everything
 
 logger = logging.getLogger(__name__)
+
+
+def accumulation_window(step: int, batches: int, accumulation: int) -> tuple[int, bool]:
+    """Calculate gradient accumulation window size and update flag, including short final window."""
+    if batches < 1 or accumulation < 1 or not 0 <= step < batches:
+        raise ValueError("Invalid batch index, batch count, or accumulation size")
+    start = (step // accumulation) * accumulation
+    size = min(accumulation, batches - start)
+    return size, step + 1 == start + size
+
+
+def recover_progress(checkpoint: dict[str, Any], metrics_path: Path, metric_key: str) -> dict[str, float | int]:
+    """Recover early-stopping progress state when resuming a training stage."""
+    if "progress" in checkpoint:
+        return checkpoint["progress"].copy()
+    result: dict[str, float | int] = {
+        "best_val_metric": float("inf"),
+        "best_val_tip": float("inf"),
+        "best_val_nll": float("inf"),
+        "epochs_without_improvement": 0,
+    }
+    if checkpoint["stage"] < 2:
+        return result
+    if not metrics_path.is_file():
+        raise ValueError("Legacy stage-2 checkpoint needs its metrics.csv to preserve the best checkpoints on resume.")
+    with metrics_path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    rows = [r for r in rows if int(r["stage"]) == checkpoint["stage"] and int(r["epoch"]) <= checkpoint["epoch"]]
+    if not rows:
+        raise ValueError("No matching stage-2 metrics found for legacy checkpoint.")
+    for row in rows:
+        for column, key in [("val_tip_error_px", "best_val_tip"), ("val_nll", "best_val_nll")]:
+            if row.get(column):
+                result[key] = min(result[key], float(row[column]))
+        if row.get(metric_key):
+            value = float(row[metric_key])
+            if value < result["best_val_metric"]:
+                result["best_val_metric"] = value
+                result["epochs_without_improvement"] = 0
+            else:
+                result["epochs_without_improvement"] += 1
+    if result["best_val_metric"] == float("inf"):
+        raise ValueError(f"No {metric_key} values found in legacy stage-2 metrics.")
+    return result
+
+
+def _seed_train_worker(worker_id: int) -> None:
+    """Seed the local transform using PyTorch's worker seed; top-level for spawn."""
+    info = torch.utils.data.get_worker_info()
+    if info is not None and hasattr(info.dataset.transform_fn, "set_worker_seed"):
+        info.dataset.transform_fn.set_worker_seed(info.seed)
 
 
 def build_dataloaders(cfg: dict[str, Any]) -> tuple[DataLoader, DataLoader]:
@@ -57,7 +109,7 @@ def build_dataloaders(cfg: dict[str, Any]) -> tuple[DataLoader, DataLoader]:
         }
     train_ds = BettaKeypointDataset(
         split_image_ids=splits["train"],
-        transform_fn=build_train_transform(cfg["augmentation"]["train"], img_cfg["input_size"]),
+        transform_fn=build_train_transform(cfg["augmentation"]["train"], img_cfg["input_size"], seed=cfg["seed"]),
         target_anisotropy=target_anisotropy,
         **common_kwargs,
     )
@@ -67,12 +119,15 @@ def build_dataloaders(cfg: dict[str, Any]) -> tuple[DataLoader, DataLoader]:
         **common_kwargs,
     )
 
+    generator = torch.Generator().manual_seed(cfg["seed"])
     train_loader = DataLoader(
         train_ds,
         batch_size=cfg["training"]["batch_size"],
         shuffle=True,
         num_workers=cfg["training"]["num_workers"],
         drop_last=True,
+        worker_init_fn=_seed_train_worker,
+        generator=generator,
     )
     val_loader = DataLoader(
         val_ds,
@@ -83,22 +138,57 @@ def build_dataloaders(cfg: dict[str, Any]) -> tuple[DataLoader, DataLoader]:
     return train_loader, val_loader
 
 
+def _configure_stage_params_and_optimizer(
+    model: HRNetKeypointDetector, cfg: dict[str, Any], stage: int
+) -> torch.optim.Optimizer:
+    """Apply stage freeze/detach policy and construct stage-appropriate AdamW param groups."""
+    model_cfg = cfg["model"]
+    opt_cfg = cfg["training"]["optimizer"]
+    model.detach_mu_for_covariance = (
+        model_cfg["detach_mu_for_covariance_stage1"] if stage == 1 else model_cfg["detach_mu_for_covariance_stage2"]
+    )
+    if stage == 1:
+        for p in model.covariance_head.parameters():
+            p.requires_grad = False
+        param_groups = [
+            {"params": list(model.backbone.parameters()), "lr": opt_cfg["lr_backbone"]},
+            {"params": list(model.heatmap_head.parameters()), "lr": opt_cfg["lr_heads"]},
+        ]
+    else:
+        for p in model.parameters():
+            p.requires_grad = True
+        param_groups = [
+            {"params": list(model.backbone.parameters()), "lr": opt_cfg.get("stage2_lr_backbone", opt_cfg["lr_backbone"])},
+            {"params": list(model.heatmap_head.parameters()), "lr": opt_cfg.get("stage2_lr_heatmap_head", opt_cfg["lr_heads"])},
+            {"params": list(model.covariance_head.parameters()), "lr": opt_cfg.get("stage2_lr_covariance_head", opt_cfg["lr_heads"])},
+        ]
+    return torch.optim.AdamW(param_groups, weight_decay=opt_cfg["weight_decay"])
+
+
+def _arch_checkpoint_metadata(cfg: dict[str, Any]) -> dict[str, Any]:
+    """Return architecture metadata stored in checkpoints for loader.py auto-configuration."""
+    model_cfg = cfg["model"]
+    return {
+        "backbone_name": str(model_cfg.get("backbone", "hrnet_w32")),
+        "refine_heatmap_head": bool(model_cfg.get("refine_heatmap_head", False)),
+        "keypoint_embedding_dim": int(model_cfg.get("keypoint_embedding_dim", 0)),
+        "detach_features_for_covariance": bool(model_cfg.get("detach_features_for_covariance", False)),
+    }
+
+
 def build_model_and_optimizer(cfg: dict[str, Any], stage: int) -> tuple[torch.nn.Module, torch.optim.Optimizer]:
     # init model and AdamW with separate learning rates for backbone and heads
     model_cfg = cfg["model"]
     detach = model_cfg["detach_mu_for_covariance_stage1"] if stage == 1 else model_cfg["detach_mu_for_covariance_stage2"]
-    model = HRNetKeypointDetector(backbone_source=model_cfg["backbone_source"], detach_mu_for_covariance=detach)
-
-    opt_cfg = cfg["training"]["optimizer"]
-    backbone_params = list(model.backbone.parameters())
-    head_params = list(model.heatmap_head.parameters()) + list(model.covariance_head.parameters())
-    optimizer = torch.optim.AdamW(
-        [
-            {"params": backbone_params, "lr": opt_cfg["lr_backbone"]},
-            {"params": head_params, "lr": opt_cfg["lr_heads"]},
-        ],
-        weight_decay=opt_cfg["weight_decay"],
+    model = HRNetKeypointDetector(
+        backbone_source=model_cfg["backbone_source"],
+        backbone_name=str(model_cfg.get("backbone", "hrnet_w32")),
+        detach_mu_for_covariance=detach,
+        detach_features_for_covariance=bool(model_cfg.get("detach_features_for_covariance", False)),
+        keypoint_embedding_dim=int(model_cfg.get("keypoint_embedding_dim", 0)),
+        refine_heatmap_head=bool(model_cfg.get("refine_heatmap_head", False)),
     )
+    optimizer = _configure_stage_params_and_optimizer(model, cfg, stage)
     return model, optimizer
 
 
@@ -115,6 +205,7 @@ def run_stage(
     start_epoch: int = 0,
     resume_optimizer_state: dict[str, Any] | None = None,
     resume_scaler_state: dict[str, Any] | None = None,
+    resume_checkpoint: dict[str, Any] | None = None,
     ema: ModelEMA | None = None,
 ) -> None:
     # run a single training stage and handle checkpointing and early stopping
@@ -151,10 +242,30 @@ def run_stage(
         optimizer.load_state_dict(resume_optimizer_state)
     if resume_scaler_state is not None:
         scaler.load_state_dict(resume_scaler_state)
-    if start_epoch > 0:
+    if resume_checkpoint is not None:
+        metric_key = cfg['training']['early_stopping'].get('metric', 'val_radial_error_px')
+        progress = recover_progress(resume_checkpoint, csv_logger.path, metric_key)
+        best_val_metric, best_val_tip, best_val_nll = (progress['best_val_metric'], progress['best_val_tip'], progress['best_val_nll'])
+        epochs_without_improvement = progress['epochs_without_improvement']
+        if 'scheduler' in resume_checkpoint:
+            scheduler.load_state_dict(resume_checkpoint['scheduler'])
+        if 'train_generator' in resume_checkpoint and train_loader.generator is not None:
+            train_loader.generator.set_state(resume_checkpoint['train_generator'])
+        elif start_epoch > 0:
+            logger.warning('Checkpoint has no training generator state; augmentation and sample order will not reproduce the interrupted run.')
+        if 'torch_rng_state' in resume_checkpoint:
+            torch.set_rng_state(resume_checkpoint['torch_rng_state'])
+        if device.startswith('cuda') and 'cuda_rng_state' in resume_checkpoint:
+            torch.cuda.set_rng_state_all(resume_checkpoint['cuda_rng_state'])
+        if stage >= cfg['training']['early_stopping']['active_from_stage'] and epochs_without_improvement >= cfg['training']['early_stopping']['patience']:
+            logger.info('Stage %d had already reached early stopping; skipping.', stage)
+            return
+    if start_epoch > 0 and (resume_checkpoint is None or 'scheduler' not in resume_checkpoint):
         # fast-forward scheduler steps to match the Resumed epoch LR
+        logger.warning('Legacy checkpoint has no scheduler state; schedule is reconstructed and may not reproduce the interrupted run exactly.')
         for _ in range(start_epoch):
             scheduler.step()
+    if start_epoch > 0:
         logger.info("Resuming stage %d at epoch %d/%d.", stage, start_epoch, n_epochs)
 
     for epoch in range(start_epoch, n_epochs):
@@ -162,11 +273,16 @@ def run_stage(
         epoch_start = time.time()
         lambda_nll = 0.0
         if stage == 2:
-            ramp = min(1.0, epoch / max(1, loss_cfg["nll_ramp_epochs"]))
+            ramp = 1.0 if loss_cfg["nll_ramp_epochs"] <= 0 else min(1.0, (epoch + 1) / loss_cfg["nll_ramp_epochs"])
             lambda_nll = loss_cfg["lambda_nll_target"] * ramp
 
+        fin_loss_weight = float(loss_cfg.get("fin_loss_weight", 1.0))
+        kp_mult = 1.0 + (fin_loss_weight - 1.0) * tip_mask.float()
+
         running = {"heatmap": 0.0, "mu_l1": 0.0, "nll": 0.0, "total": 0.0, "n": 0}
+        optimizer.zero_grad(set_to_none=True)
         for step, batch in enumerate(train_loader):
+            window_size, update_now = accumulation_window(step, len(train_loader), cfg["training"]["grad_accum_steps"])
             image = batch["image"].to(device)
             gt_crop = batch["keypoints_crop"].to(device)
             visibility_mask = batch["visibility_mask"].to(device)
@@ -176,7 +292,7 @@ def run_stage(
             ambiguous = (flags == 1).float()
             # per-keypoint weight: ambiguous labels count less in the localisation losses (not in the NLL)
             label_weight = 1.0 - (1.0 - nl_cfg.get("ambiguous_weight", 1.0)) * ambiguous
-            loc_weight = visibility_mask * label_weight
+            loc_weight = visibility_mask * label_weight * kp_mult.unsqueeze(0)
 
             teacher_mu = None
             distill_on = (
@@ -225,10 +341,10 @@ def run_stage(
                     
                     loss = loss + lambda_nll * loss_nll
 
-                loss = loss / cfg["training"]["grad_accum_steps"]
+                loss = loss / window_size
 
             scaler.scale(loss).backward()
-            if (step + 1) % cfg["training"]["grad_accum_steps"] == 0:
+            if update_now:
                 scaler.unscale_(optimizer)
                 torch.nn.utils.clip_grad_norm_(model.parameters(), loss_cfg["grad_clip_norm"])
                 scaler.step(optimizer)
@@ -241,7 +357,7 @@ def run_stage(
             running["heatmap"] += loss_heatmap.item() * bs
             running["mu_l1"] += loss_mu.item() * bs
             running["nll"] += float(loss_nll.item()) * bs
-            running["total"] += loss.item() * cfg["training"]["grad_accum_steps"] * bs
+            running["total"] += loss.item() * window_size * bs
             running["n"] += bs
 
             if step % cfg["logging"]["log_every_n_steps"] == 0:
@@ -281,39 +397,57 @@ def run_stage(
         _check_covariance_collapse(row["val_mean_sigma_px"], row["val_radial_error_px"], cfg)
 
         eval_state = eval_model.state_dict()  # EMA weights when EMA is on, so evaluate.py / the app load the better weights
-        last = {"model": eval_state, "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(), "epoch": epoch, "stage": stage}
-        if ema is not None:
-            last["raw_model"] = model.state_dict()
-            last["ema_updates"] = ema.updates
-        torch.save(last, checkpoints_dir / "last.pt")
-
+        arch_meta = _arch_checkpoint_metadata(cfg)
         # best_nll.pt: best val NLL (stage 2 only, where the covariance head is trained); opt-in via checkpoint.keep
         if stage >= 2 and "nll" in val_metrics and "best_nll" in cfg["training"]["checkpoint"]["keep"]:
             if val_metrics["nll"] < best_val_nll:
                 best_val_nll = val_metrics["nll"]
-                torch.save({"model": eval_state, "epoch": epoch, "stage": stage, "val_nll": best_val_nll}, checkpoints_dir / "best_nll.pt")
+                torch.save(
+                    {"model": eval_state, "epoch": epoch, "stage": stage, "val_nll": best_val_nll, **arch_meta},
+                    checkpoints_dir / "best_nll.pt",
+                )
                 logger.info("New best val NLL %.3f at stage=%d epoch=%d -> best_nll.pt", best_val_nll, stage, epoch)
 
         # best_tip.pt: lowest val fin-tip + caudal-centre error (stage 2), opt-in via checkpoint.keep
         if stage >= 2 and "tip_error_px" in val_metrics and "best_tip" in cfg["training"]["checkpoint"]["keep"]:
             if val_metrics["tip_error_px"] < best_val_tip:
                 best_val_tip = val_metrics["tip_error_px"]
-                torch.save({"model": eval_state, "epoch": epoch, "stage": stage, "val_tip_error_px": best_val_tip}, checkpoints_dir / "best_tip.pt")
+                torch.save(
+                    {"model": eval_state, "epoch": epoch, "stage": stage, "val_tip_error_px": best_val_tip, **arch_meta},
+                    checkpoints_dir / "best_tip.pt",
+                )
                 logger.info("New best val fin-tip error %.3f at stage=%d epoch=%d -> best_tip.pt", best_val_tip, stage, epoch)
 
         early_cfg = cfg["training"]["early_stopping"]
         metric_key = {"val_radial_error_px": "val_radial_error_px", "val_nll": "val_nll", "val_tip_error_px": "val_tip_error_px"}[early_cfg.get("metric", "val_radial_error_px")]
         metric_value = row[metric_key]
+        should_stop = False
         if stage >= early_cfg["active_from_stage"] and metric_value != "":
             if metric_value < best_val_metric:
                 best_val_metric = metric_value
                 epochs_without_improvement = 0
-                torch.save({"model": eval_state, "epoch": epoch, "stage": stage}, checkpoints_dir / "best.pt")
+                torch.save({"model": eval_state, "epoch": epoch, "stage": stage, **arch_meta}, checkpoints_dir / "best.pt")
             else:
                 epochs_without_improvement += 1
                 if epochs_without_improvement >= early_cfg["patience"]:
                     logger.warning("Early stopping at stage=%d epoch=%d (patience=%d exhausted).", stage, epoch, early_cfg["patience"])
-                    break
+                    should_stop = True
+
+        last = {"model": eval_state, "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
+                "scheduler": scheduler.state_dict(), "epoch": epoch, "stage": stage,
+                "progress": {"best_val_metric": best_val_metric, "best_val_tip": best_val_tip,
+                             "best_val_nll": best_val_nll, "epochs_without_improvement": epochs_without_improvement},
+                "torch_rng_state": torch.get_rng_state(), **arch_meta}
+        if device.startswith('cuda'):
+            last['cuda_rng_state'] = torch.cuda.get_rng_state_all()
+        if train_loader.generator is not None:
+            last['train_generator'] = train_loader.generator.get_state()
+        if ema is not None:
+            last["raw_model"] = model.state_dict()
+            last["ema_updates"] = ema.updates
+        torch.save(last, checkpoints_dir / "last.pt")
+        if should_stop:
+            break
 
 
 def _check_covariance_collapse(mean_sigma_px: float, mean_error_px: float, cfg: dict[str, Any]) -> None:
@@ -444,28 +578,19 @@ def main() -> None:
         start_epoch=stage1_start,
         resume_optimizer_state=resume_ckpt["optimizer"] if resume_stage == 1 else None,
         resume_scaler_state=resume_ckpt["scaler"] if resume_stage == 1 else None,
+        resume_checkpoint=resume_ckpt if resume_stage == 1 else None,
         ema=ema,
     )
 
-    # rebuild optimizer for Stage 2 with a fresh cosine schedule and updated mu detach flag
-    model.detach_mu_for_covariance = cfg["model"]["detach_mu_for_covariance_stage2"]
-    opt_cfg = cfg["training"]["optimizer"]
-    optimizer = torch.optim.AdamW(
-        [
-            {"params": model.backbone.parameters(), "lr": opt_cfg["lr_backbone"]},
-            {
-                "params": list(model.heatmap_head.parameters()) + list(model.covariance_head.parameters()),
-                "lr": opt_cfg["lr_heads"],
-            },
-        ],
-        weight_decay=opt_cfg["weight_decay"],
-    )
+    # rebuild optimizer for Stage 2 with a fresh cosine schedule and updated detach/unfreeze policy
+    optimizer = _configure_stage_params_and_optimizer(model, cfg, stage=2)
     stage2_start = resume_epoch + 1 if resume_stage == 2 else 0
     run_stage(
         2, model, optimizer, train_loader, val_loader, cfg, run_dir, csv_logger, device,
         start_epoch=stage2_start,
         resume_optimizer_state=resume_ckpt["optimizer"] if resume_stage == 2 else None,
         resume_scaler_state=resume_ckpt["scaler"] if resume_stage == 2 else None,
+        resume_checkpoint=resume_ckpt if resume_stage == 2 else None,
         ema=ema,
     )
 

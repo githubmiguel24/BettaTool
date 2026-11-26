@@ -1,30 +1,26 @@
 {
-  "generated": "2026-10-07",
+  "generated": "2026-11-25",
   "split": "test",
   "n_images": 247,
   "ours": {
-    "name": "BettaTool (HRNet-W32 + probabilistic heads, v3)",
-    "training": "1,161 training images (70%), ImageNet-pretrained backbone, fish-box crop input"
+    "name": "BettaTool (HRNet-W32 + probabilistic heads, v4)",
+    "training": "1,153 training images (70%, 0 cross-split duplicate pairs), ImageNet-pretrained HRNet-W32 backbone, 2-stage decoupled training + Flip TTA"
   },
   "mfld": {
     "name": "MFLD-Net (retrained)",
-    "training": "1,127 training images (68%) from scratch, fish-box crop input, same split",
-    "reported_oks": {
-      "mean_OKS": 0.7086,
-      "AP": 0.4311,
-      "AP.75": 0.3162
-    }
+    "training": "1,153 training images (70%) from scratch, whole-image 224x224 input per Saleh et al. (2023), same clean grouped split",
+    "reported_oks": null
   },
-  "protocol": "Both models scored against our annotations on the same 247 held-out test images, in original-photo pixels, with the labelled fish box as the crop. Error figures are lower-is-better; PCK and accuracy are higher-is-better.",
+  "protocol": "Both models scored against our annotations on the same 247 held-out test images (all 13/13 keypoints visible, 0 cross-split pairs), in original-photo pixels. BettaTool uses fish-box cropping (384x384 HRNet-W32 + Flip TTA), while MFLD-Net uses its published whole-image 224x224 input (Saleh et al., 2023). Error figures are lower-is-better; PCK and accuracy are higher-is-better.",
   "rows": [
     {
       "key": "mean_all",
       "label": "Mean keypoint error",
       "unit": "px",
-      "ours": 16.13410186767578,
-      "mfld": 38.31080721093103,
+      "ours": 14.260379791259766,
+      "mfld": 52.4652247002193,
       "better": "ours",
-      "times_better": 2.3745236967720933,
+      "times_better": 3.679090281478717,
       "higher_is_better": false,
       "note": null,
       "ours_deferral": null
@@ -33,10 +29,10 @@
       "key": "mean_tips",
       "label": "Mean fin-tip error",
       "unit": "px",
-      "ours": 31.572004318237305,
-      "mfld": 73.41087620937354,
+      "ours": 27.878677368164062,
+      "mfld": 87.79160567388145,
       "better": "ours",
-      "times_better": 2.3251889702475546,
+      "times_better": 3.1490592080288105,
       "higher_is_better": false,
       "note": null,
       "ours_deferral": null
@@ -45,10 +41,10 @@
       "key": "mean_body",
       "label": "Mean body-keypoint error",
       "unit": "px",
-      "ours": 6.543553352355957,
-      "mfld": 16.774861987355067,
+      "ours": 5.7489423751831055,
+      "mfld": 30.38623659168044,
       "better": "ours",
-      "times_better": 2.5635707518630384,
+      "times_better": 5.28553507908707,
       "higher_is_better": false,
       "note": null,
       "ours_deferral": null
@@ -57,10 +53,10 @@
       "key": "median_all",
       "label": "Median keypoint error",
       "unit": "px",
-      "ours": 6.4496259689331055,
-      "mfld": 16.51389524913215,
+      "ours": 6.294295310974121,
+      "mfld": 20.138057479979622,
       "better": "ours",
-      "times_better": 2.56044231536482,
+      "times_better": 3.1994141496457695,
       "higher_is_better": false,
       "note": null,
       "ours_deferral": null
@@ -69,10 +65,10 @@
       "key": "rmse_all",
       "label": "RMSE (all keypoints)",
       "unit": "px",
-      "ours": 35.85076141357422,
-      "mfld": 79.54112860096507,
+      "ours": 30.093835830688477,
+      "mfld": 119.64701386142899,
       "better": "ours",
-      "times_better": 2.218673340947462,
+      "times_better": 3.975798051620186,
       "higher_is_better": false,
       "note": null,
       "ours_deferral": null
@@ -81,8 +77,8 @@
       "key": "win_rate",
       "label": "Test images where the model has the lower mean keypoint error",
       "unit": "% of images",
-      "ours": 95.95141700404858,
-      "mfld": 4.048582995951417,
+      "ours": 99.19028340080972,
+      "mfld": 0.8097165991902834,
       "better": "ours",
       "times_better": null,
       "higher_is_better": true,
@@ -93,10 +89,10 @@
       "key": "pck_5",
       "label": "Keypoints within 5% of body length",
       "unit": "%",
-      "ours": 80.06862133499688,
-      "mfld": 57.39238927011853,
+      "ours": 79.75708502024291,
+      "mfld": 47.337278106508876,
       "better": "ours",
-      "times_better": 1.3951086956521739,
+      "times_better": 1.6848684210526315,
       "higher_is_better": true,
       "note": null,
       "ours_deferral": null
@@ -105,10 +101,10 @@
       "key": "pck_10",
       "label": "Keypoints within 10% of body length",
       "unit": "%",
-      "ours": 91.85901434809732,
-      "mfld": 76.23206487835309,
+      "ours": 91.18654624727499,
+      "mfld": 67.29990657116163,
       "better": "ours",
-      "times_better": 1.2049918166939444,
+      "times_better": 1.3549282739472466,
       "higher_is_better": true,
       "note": null,
       "ours_deferral": null
@@ -117,25 +113,25 @@
       "key": "criterion_error",
       "label": "Measurement error, 5 IBC criteria (relative)",
       "unit": "%",
-      "ours": 5.124019207889779,
-      "mfld": 10.675883672058355,
+      "ours": 5.232911790141232,
+      "mfld": 16.018040710180212,
       "better": "ours",
-      "times_better": 2.0834979805735343,
+      "times_better": 3.0610186742222725,
       "higher_is_better": false,
-      "note": "Each criterion is scored on every test image where its own keypoints are labelled: caudal-spread-angle 247, dorsal-body-ratio 247, anal-body-ratio 247, caudal-body-ratio 242, anal-length-width-ratio 247 images.",
+      "note": "Each criterion is scored on every test image where its own keypoints are labelled: caudal-spread-angle 247, dorsal-body-ratio 247, anal-body-ratio 247, caudal-body-ratio 247, anal-length-width-ratio 247 images.",
       "ours_deferral": null
     },
     {
       "key": "criterion_accuracy",
       "label": "Pass/Fault accuracy, 5 criteria",
       "unit": "%",
-      "ours": 95.70682905611135,
-      "mfld": 93.75849031351422,
+      "ours": 97.00404858299595,
+      "mfld": 89.14979757085021,
       "better": "ours",
-      "times_better": 1.0207803979787022,
+      "times_better": 1.0881017257039054,
       "higher_is_better": true,
-      "note": "BettaTool without deferral and MFLD-Net both answer every case. BettaTool with deferral answers only the cases its uncertainty says it can decide, so its accuracy is over those cases only. Reference: always answering each criterion's most common outcome, with no model at all, scores 94.7% (the test set is mostly Pass / mostly Fault per criterion).",
-      "ours_deferral": 99.63316743991294
+      "note": "BettaTool without deferral and MFLD-Net both answer every case. BettaTool with deferral answers only the cases its uncertainty says it can decide, so its accuracy is over those cases only. Reference: always answering each criterion's most common outcome, with no model at all, scores 93.9% (the test set is mostly Pass / mostly Fault per criterion).",
+      "ours_deferral": 99.48171231753322
     },
     {
       "key": "answered",
@@ -147,1490 +143,98 @@
       "times_better": null,
       "higher_is_better": true,
       "note": "The rest are deferred to a human judge by BettaTool's gate. MFLD-Net has no deferral, so it answers every case.",
-      "ours_deferral": 72.21668283869242
+      "ours_deferral": 71.33603238866397
     }
   ],
   "per_keypoint": [
     {
       "name": "snout_tip",
       "label": "Snout Tip",
-      "ours_px": 3.6821353435516357,
-      "mfld_px": 14.339053718140137
+      "ours_px": 3.2905497550964355,
+      "mfld_px": 42.07698898976017
     },
     {
       "name": "eye_center",
       "label": "Eye Center",
-      "ours_px": 2.8787832260131836,
-      "mfld_px": 12.81811475913963
+      "ours_px": 2.8416967391967773,
+      "mfld_px": 35.802492267178785
     },
     {
       "name": "dorsal_base_ant",
       "label": "Dorsal Fin Base (Anterior)",
-      "ours_px": 3.577850103378296,
-      "mfld_px": 16.310166811171687
+      "ours_px": 3.313154697418213,
+      "mfld_px": 24.04625213300097
     },
     {
       "name": "dorsal_base_post",
       "label": "Dorsal Fin Base (Posterior)",
-      "ours_px": 6.417919158935547,
-      "mfld_px": 16.767909762113558
+      "ours_px": 6.6399922370910645,
+      "mfld_px": 25.923190933737416
     },
     {
       "name": "dorsal_tip",
       "label": "Dorsal Fin Tip",
-      "ours_px": 34.58229446411133,
-      "mfld_px": 65.27297747613315
+      "ours_px": 34.33768844604492,
+      "mfld_px": 79.36115548878712
     },
     {
       "name": "peduncle_top",
       "label": "Caudal Peduncle Top",
-      "ours_px": 9.27841854095459,
-      "mfld_px": 17.927649615946052
+      "ours_px": 7.58566951751709,
+      "mfld_px": 26.78044567598331
     },
     {
       "name": "peduncle_bottom",
       "label": "Caudal Peduncle Bottom",
-      "ours_px": 7.5735368728637695,
-      "mfld_px": 17.383286448506308
+      "ours_px": 6.991970062255859,
+      "mfld_px": 27.96469402419918
     },
     {
       "name": "caudal_tip_upper",
       "label": "Caudal Fin Tip (Upper)",
-      "ours_px": 29.52853775024414,
-      "mfld_px": 77.83601247458591
+      "ours_px": 27.749155044555664,
+      "mfld_px": 92.72417316183905
     },
     {
       "name": "caudal_tip_lower",
       "label": "Caudal Fin Tip (Lower)",
-      "ours_px": 26.247358322143555,
-      "mfld_px": 65.97668459237188
+      "ours_px": 21.32468605041504,
+      "mfld_px": 72.6961664768265
     },
     {
       "name": "caudal_center",
       "label": "Caudal Fin Center",
-      "ours_px": 35.69313430786133,
-      "mfld_px": 74.53736322652657
+      "ours_px": 30.984128952026367,
+      "mfld_px": 104.12642777137559
     },
     {
       "name": "anal_base_ant",
       "label": "Anal Fin Base (Anterior)",
-      "ours_px": 12.061363220214844,
-      "mfld_px": 21.576340830452896
+      "ours_px": 8.627113342285156,
+      "mfld_px": 31.829661085871855
     },
     {
       "name": "anal_base_post",
       "label": "Anal Fin Base (Posterior)",
-      "ours_px": 6.87841796875,
-      "mfld_px": 17.076373953370254
+      "ours_px": 6.701394081115723,
+      "mfld_px": 28.666167623711836
     },
     {
       "name": "anal_tip",
       "label": "Anal Fin Tip",
-      "ours_px": 31.688879013061523,
-      "mfld_px": 79.72264074073736
+      "ours_px": 24.997732162475586,
+      "mfld_px": 90.05010547057897
     }
   ],
   "examples": [
     {
-      "image_id": "1266",
-      "file_name": "fix_Screenshot 2026-09-13 125306_png_png_jpg.rf.0Zwq9OUMRlAEzkd52oXW.jpg",
-      "width": 564,
-      "height": 459,
-      "body_length_px": 243.81300354003906,
-      "ours_mean_px": 7.204980850219727,
-      "mfld_mean_px": 28.34687963406118,
-      "keypoints": [
-        {
-          "name": "snout_tip",
-          "label": "Snout Tip",
-          "visible": true,
-          "gt": [
-            491.25,
-            123.75
-          ],
-          "ours": [
-            490.4247131347656,
-            125.07478332519531
-          ],
-          "mfld": [
-            497.62860107421875,
-            128.10980224609375
-          ]
-        },
-        {
-          "name": "eye_center",
-          "label": "Eye Center",
-          "visible": true,
-          "gt": [
-            476.875,
-            139.37498474121094
-          ],
-          "ours": [
-            475.5570373535156,
-            139.2559814453125
-          ],
-          "mfld": [
-            474.0703430175781,
-            140.38116455078125
-          ]
-        },
-        {
-          "name": "dorsal_base_ant",
-          "label": "Dorsal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            332.5,
-            139.37498474121094
-          ],
-          "ours": [
-            329.95361328125,
-            142.00289916992188
-          ],
-          "mfld": [
-            333.703369140625,
-            139.61041259765625
-          ]
-        },
-        {
-          "name": "dorsal_base_post",
-          "label": "Dorsal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            281.875,
-            172.49998474121094
-          ],
-          "ours": [
-            282.0691833496094,
-            173.23143005371094
-          ],
-          "mfld": [
-            284.1534118652344,
-            170.24659729003906
-          ]
-        },
-        {
-          "name": "dorsal_tip",
-          "label": "Dorsal Fin Tip",
-          "visible": true,
-          "gt": [
-            148.7469940185547,
-            56.51999282836914
-          ],
-          "ours": [
-            140.4373016357422,
-            62.9740104675293
-          ],
-          "mfld": [
-            201.66546630859375,
-            56.283226013183594
-          ]
-        },
-        {
-          "name": "peduncle_top",
-          "label": "Caudal Peduncle Top",
-          "visible": true,
-          "gt": [
-            251.1750030517578,
-            182.21600341796875
-          ],
-          "ours": [
-            244.7126007080078,
-            188.89517211914062
-          ],
-          "mfld": [
-            248.5181884765625,
-            180.85133361816406
-          ]
-        },
-        {
-          "name": "peduncle_bottom",
-          "label": "Caudal Peduncle Bottom",
-          "visible": true,
-          "gt": [
-            278.1190185546875,
-            245.23800659179688
-          ],
-          "ours": [
-            269.6187744140625,
-            241.34307861328125
-          ],
-          "mfld": [
-            256.61199951171875,
-            236.39111328125
-          ]
-        },
-        {
-          "name": "caudal_tip_upper",
-          "label": "Caudal Fin Tip (Upper)",
-          "visible": true,
-          "gt": [
-            136.54800415039062,
-            115.08399963378906
-          ],
-          "ours": [
-            116.48243713378906,
-            120.42388916015625
-          ],
-          "mfld": [
-            183.9442901611328,
-            70.33284759521484
-          ]
-        },
-        {
-          "name": "caudal_tip_lower",
-          "label": "Caudal Fin Tip (Lower)",
-          "visible": true,
-          "gt": [
-            306.8899841308594,
-            389.54901123046875
-          ],
-          "ours": [
-            306.0455322265625,
-            373.76702880859375
-          ],
-          "mfld": [
-            266.94091796875,
-            366.0668640136719
-          ]
-        },
-        {
-          "name": "caudal_center",
-          "label": "Caudal Fin Center",
-          "visible": true,
-          "gt": [
-            84.94300079345703,
-            336.5740051269531
-          ],
-          "ours": [
-            93.33273315429688,
-            343.9549255371094
-          ],
-          "mfld": [
-            78.71298217773438,
-            243.87875366210938
-          ]
-        },
-        {
-          "name": "anal_base_ant",
-          "label": "Anal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            412.4909973144531,
-            214.95199584960938
-          ],
-          "ours": [
-            412.1689453125,
-            213.53018188476562
-          ],
-          "mfld": [
-            406.9974060058594,
-            213.71340942382812
-          ]
-        },
-        {
-          "name": "anal_base_post",
-          "label": "Anal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            278.39599609375,
-            246.16201782226562
-          ],
-          "ours": [
-            273.2944641113281,
-            244.52987670898438
-          ],
-          "mfld": [
-            256.7935791015625,
-            239.4326934814453
-          ]
-        },
-        {
-          "name": "anal_tip",
-          "label": "Anal Fin Tip",
-          "visible": true,
-          "gt": [
-            400.260986328125,
-            410.0299987792969
-          ],
-          "ours": [
-            400.2974548339844,
-            407.38812255859375
-          ],
-          "mfld": [
-            358.75726318359375,
-            408.6986999511719
-          ]
-        }
-      ]
-    },
-    {
-      "image_id": "802",
-      "file_name": "RareHalfmoonMulticolorsBettaFish_36631803-407d-4a00-be4f-90f34dace5a5_jpeg_jpeg.rf.5UBj0HvgzC9ABGjNPUsl.jpeg",
+      "image_id": "1615",
+      "file_name": "imgi_122_marble-dot-halfmoon-male-betta-fish-2_jpeg_jpeg.rf.gNM9fPBPkmgWaUlSWzxV.jpeg",
       "width": 1080,
       "height": 1080,
-      "body_length_px": 576.8421630859375,
-      "ours_mean_px": 14.09223747253418,
-      "mfld_mean_px": 20.44020180314353,
-      "keypoints": [
-        {
-          "name": "snout_tip",
-          "label": "Snout Tip",
-          "visible": true,
-          "gt": [
-            23.33300018310547,
-            511.11102294921875
-          ],
-          "ours": [
-            25.294158935546875,
-            507.00543212890625
-          ],
-          "mfld": [
-            35.49376678466797,
-            504.5147399902344
-          ]
-        },
-        {
-          "name": "eye_center",
-          "label": "Eye Center",
-          "visible": true,
-          "gt": [
-            74.44400024414062,
-            518.8889770507812
-          ],
-          "ours": [
-            70.16426086425781,
-            515.2673950195312
-          ],
-          "mfld": [
-            84.44635772705078,
-            511.5767517089844
-          ]
-        },
-        {
-          "name": "dorsal_base_ant",
-          "label": "Dorsal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            395.5559997558594,
-            396.6669921875
-          ],
-          "ours": [
-            394.55145263671875,
-            400.7796936035156
-          ],
-          "mfld": [
-            379.7657470703125,
-            395.5107116699219
-          ]
-        },
-        {
-          "name": "dorsal_base_post",
-          "label": "Dorsal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            502.2220153808594,
-            437.77801513671875
-          ],
-          "ours": [
-            511.54522705078125,
-            440.27410888671875
-          ],
-          "mfld": [
-            515.8532104492188,
-            433.1264953613281
-          ]
-        },
-        {
-          "name": "dorsal_tip",
-          "label": "Dorsal Fin Tip",
-          "visible": true,
-          "gt": [
-            653.5999755859375,
-            64.93999481201172
-          ],
-          "ours": [
-            646.5636596679688,
-            68.33318328857422
-          ],
-          "mfld": [
-            597.7479248046875,
-            92.51477813720703
-          ]
-        },
-        {
-          "name": "peduncle_top",
-          "label": "Caudal Peduncle Top",
-          "visible": true,
-          "gt": [
-            593.1840209960938,
-            443.63299560546875
-          ],
-          "ours": [
-            603.1923217773438,
-            436.79486083984375
-          ],
-          "mfld": [
-            603.3886108398438,
-            438.36505126953125
-          ]
-        },
-        {
-          "name": "peduncle_bottom",
-          "label": "Caudal Peduncle Bottom",
-          "visible": true,
-          "gt": [
-            607.0,
-            559.0
-          ],
-          "ours": [
-            604.36669921875,
-            558.7965087890625
-          ],
-          "mfld": [
-            612.4066162109375,
-            565.0125732421875
-          ]
-        },
-        {
-          "name": "caudal_tip_upper",
-          "label": "Caudal Fin Tip (Upper)",
-          "visible": true,
-          "gt": [
-            756.7860107421875,
-            197.72801208496094
-          ],
-          "ours": [
-            810.5053100585938,
-            169.0893096923828
-          ],
-          "mfld": [
-            715.9283447265625,
-            195.20506286621094
-          ]
-        },
-        {
-          "name": "caudal_tip_lower",
-          "label": "Caudal Fin Tip (Lower)",
-          "visible": true,
-          "gt": [
-            643.3690185546875,
-            864.1820068359375
-          ],
-          "ours": [
-            670.3606567382812,
-            848.5917358398438
-          ],
-          "mfld": [
-            652.9563598632812,
-            863.864501953125
-          ]
-        },
-        {
-          "name": "caudal_center",
-          "label": "Caudal Fin Center",
-          "visible": true,
-          "gt": [
-            1043.843017578125,
-            552.031982421875
-          ],
-          "ours": [
-            1042.0628662109375,
-            562.881103515625
-          ],
-          "mfld": [
-            1018.4398193359375,
-            524.3905029296875
-          ]
-        },
-        {
-          "name": "anal_base_ant",
-          "label": "Anal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            264.71600341796875,
-            598.8280029296875
-          ],
-          "ours": [
-            268.01605224609375,
-            604.1514892578125
-          ],
-          "mfld": [
-            264.41253662109375,
-            601.0699462890625
-          ]
-        },
-        {
-          "name": "anal_base_post",
-          "label": "Anal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            596.988037109375,
-            568.06298828125
-          ],
-          "ours": [
-            602.6629028320312,
-            567.6608276367188
-          ],
-          "mfld": [
-            609.3770751953125,
-            576.3746948242188
-          ]
-        },
-        {
-          "name": "anal_tip",
-          "label": "Anal Fin Tip",
-          "visible": true,
-          "gt": [
-            432.79998779296875,
-            964.6329956054688
-          ],
-          "ours": [
-            416.8387145996094,
-            950.0950927734375
-          ],
-          "mfld": [
-            422.44573974609375,
-            945.0485229492188
-          ]
-        }
-      ]
-    },
-    {
-      "image_id": "1584",
-      "file_name": "510799056_23863983579878141_7543617118468032386_n_jpg.rf.NefmDw077AHVrEZVA54M.jpg",
-      "width": 2048,
-      "height": 1511,
-      "body_length_px": 697.212158203125,
-      "ours_mean_px": 13.404458045959473,
-      "mfld_mean_px": 55.86879020465142,
-      "keypoints": [
-        {
-          "name": "snout_tip",
-          "label": "Snout Tip",
-          "visible": true,
-          "gt": [
-            452.0419616699219,
-            630.011962890625
-          ],
-          "ours": [
-            436.9334716796875,
-            635.0975952148438
-          ],
-          "mfld": [
-            437.0859375,
-            636.2057495117188
-          ]
-        },
-        {
-          "name": "eye_center",
-          "label": "Eye Center",
-          "visible": true,
-          "gt": [
-            523.2299194335938,
-            676.283935546875
-          ],
-          "ours": [
-            515.5523071289062,
-            672.5325317382812
-          ],
-          "mfld": [
-            506.88818359375,
-            666.5667724609375
-          ]
-        },
-        {
-          "name": "dorsal_base_ant",
-          "label": "Dorsal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            895.1859741210938,
-            590.8579711914062
-          ],
-          "ours": [
-            888.9093017578125,
-            583.2390747070312
-          ],
-          "mfld": [
-            887.1730346679688,
-            570.0393676757812
-          ]
-        },
-        {
-          "name": "dorsal_base_post",
-          "label": "Dorsal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            1057.08984375,
-            653.2579345703125
-          ],
-          "ours": [
-            1053.47216796875,
-            649.5031127929688
-          ],
-          "mfld": [
-            1029.224853515625,
-            643.2590942382812
-          ]
-        },
-        {
-          "name": "dorsal_tip",
-          "label": "Dorsal Fin Tip",
-          "visible": true,
-          "gt": [
-            1186.6668701171875,
-            138.3330078125
-          ],
-          "ours": [
-            1158.362548828125,
-            140.54605102539062
-          ],
-          "mfld": [
-            1068.848388671875,
-            147.7690887451172
-          ]
-        },
-        {
-          "name": "peduncle_top",
-          "label": "Caudal Peduncle Top",
-          "visible": true,
-          "gt": [
-            1144.0428466796875,
-            672.056884765625
-          ],
-          "ours": [
-            1142.7718505859375,
-            667.2310180664062
-          ],
-          "mfld": [
-            1136.4964599609375,
-            667.4468383789062
-          ]
-        },
-        {
-          "name": "peduncle_bottom",
-          "label": "Caudal Peduncle Bottom",
-          "visible": true,
-          "gt": [
-            1133.6649169921875,
-            827.9188842773438
-          ],
-          "ours": [
-            1125.289794921875,
-            831.2559204101562
-          ],
-          "mfld": [
-            1116.1767578125,
-            838.6063232421875
-          ]
-        },
-        {
-          "name": "caudal_tip_upper",
-          "label": "Caudal Fin Tip (Upper)",
-          "visible": true,
-          "gt": [
-            1130.0079345703125,
-            318.865966796875
-          ],
-          "ours": [
-            1128.796142578125,
-            329.8791198730469
-          ],
-          "mfld": [
-            1195.88232421875,
-            330.0517883300781
-          ]
-        },
-        {
-          "name": "caudal_tip_lower",
-          "label": "Caudal Fin Tip (Lower)",
-          "visible": true,
-          "gt": [
-            950.4459228515625,
-            1172.598876953125
-          ],
-          "ours": [
-            948.7322998046875,
-            1141.6429443359375
-          ],
-          "mfld": [
-            1130.570068359375,
-            1192.7938232421875
-          ]
-        },
-        {
-          "name": "caudal_center",
-          "label": "Caudal Fin Center",
-          "visible": true,
-          "gt": [
-            1703.932861328125,
-            902.3508911132812
-          ],
-          "ours": [
-            1693.7904052734375,
-            892.5975952148438
-          ],
-          "mfld": [
-            1666.0599365234375,
-            734.6544189453125
-          ]
-        },
-        {
-          "name": "anal_base_ant",
-          "label": "Anal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            721.0289306640625,
-            828.4449462890625
-          ],
-          "ours": [
-            708.3514404296875,
-            827.4951782226562
-          ],
-          "mfld": [
-            725.4129028320312,
-            839.2366333007812
-          ]
-        },
-        {
-          "name": "anal_base_post",
-          "label": "Anal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            1125.181884765625,
-            853.9569091796875
-          ],
-          "ours": [
-            1115.1739501953125,
-            844.6740112304688
-          ],
-          "mfld": [
-            1109.791259765625,
-            848.8721923828125
-          ]
-        },
-        {
-          "name": "anal_tip",
-          "label": "Anal Fin Tip",
-          "visible": true,
-          "gt": [
-            826.6669311523438,
-            1285.0
-          ],
-          "ours": [
-            818.4105834960938,
-            1290.227294921875
-          ],
-          "mfld": [
-            783.6982421875,
-            1276.5030517578125
-          ]
-        }
-      ]
-    },
-    {
-      "image_id": "739",
-      "file_name": "669459395_122127613461242123_205738449203657998_n_jpg.rf.fGsoxyQEUyeAxoo8VRov.jpg",
-      "width": 1024,
-      "height": 1536,
-      "body_length_px": 427.0170593261719,
-      "ours_mean_px": 16.780345916748047,
-      "mfld_mean_px": 23.53176727090253,
-      "keypoints": [
-        {
-          "name": "snout_tip",
-          "label": "Snout Tip",
-          "visible": true,
-          "gt": [
-            833.989013671875,
-            614.4810180664062
-          ],
-          "ours": [
-            835.2054443359375,
-            614.4622192382812
-          ],
-          "mfld": [
-            836.93798828125,
-            622.5256958007812
-          ]
-        },
-        {
-          "name": "eye_center",
-          "label": "Eye Center",
-          "visible": true,
-          "gt": [
-            792.8309936523438,
-            638.3090209960938
-          ],
-          "ours": [
-            790.2702026367188,
-            638.994873046875
-          ],
-          "mfld": [
-            789.863037109375,
-            631.8326416015625
-          ]
-        },
-        {
-          "name": "dorsal_base_ant",
-          "label": "Dorsal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            558.1590576171875,
-            581.2650146484375
-          ],
-          "ours": [
-            560.506103515625,
-            579.1644287109375
-          ],
-          "mfld": [
-            562.6378784179688,
-            580.4325561523438
-          ]
-        },
-        {
-          "name": "dorsal_base_post",
-          "label": "Dorsal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            468.62298583984375,
-            622.4229736328125
-          ],
-          "ours": [
-            456.68023681640625,
-            623.029296875
-          ],
-          "mfld": [
-            450.4001770019531,
-            625.0985717773438
-          ]
-        },
-        {
-          "name": "dorsal_tip",
-          "label": "Dorsal Fin Tip",
-          "visible": true,
-          "gt": [
-            282.135009765625,
-            400.98101806640625
-          ],
-          "ours": [
-            314.3880615234375,
-            395.84588623046875
-          ],
-          "mfld": [
-            337.9468688964844,
-            404.71044921875
-          ]
-        },
-        {
-          "name": "peduncle_top",
-          "label": "Caudal Peduncle Top",
-          "visible": true,
-          "gt": [
-            404.25,
-            629.2960205078125
-          ],
-          "ours": [
-            393.2806091308594,
-            632.22119140625
-          ],
-          "mfld": [
-            384.7303161621094,
-            639.141357421875
-          ]
-        },
-        {
-          "name": "peduncle_bottom",
-          "label": "Caudal Peduncle Bottom",
-          "visible": true,
-          "gt": [
-            421.9620056152344,
-            743.9030151367188
-          ],
-          "ours": [
-            417.9179992675781,
-            734.04931640625
-          ],
-          "mfld": [
-            399.686767578125,
-            742.3582763671875
-          ]
-        },
-        {
-          "name": "caudal_tip_upper",
-          "label": "Caudal Fin Tip (Upper)",
-          "visible": true,
-          "gt": [
-            266.7220153808594,
-            408.4179992675781
-          ],
-          "ours": [
-            301.4129943847656,
-            439.0640869140625
-          ],
-          "mfld": [
-            307.36138916015625,
-            441.00897216796875
-          ]
-        },
-        {
-          "name": "caudal_tip_lower",
-          "label": "Caudal Fin Tip (Lower)",
-          "visible": true,
-          "gt": [
-            384.4540100097656,
-            916.8560180664062
-          ],
-          "ours": [
-            390.425537109375,
-            923.1210327148438
-          ],
-          "mfld": [
-            387.95233154296875,
-            937.1692504882812
-          ]
-        },
-        {
-          "name": "caudal_center",
-          "label": "Caudal Fin Center",
-          "visible": true,
-          "gt": [
-            38.55000305175781,
-            727.2330322265625
-          ],
-          "ours": [
-            28.313804626464844,
-            741.7117919921875
-          ],
-          "mfld": [
-            37.922428131103516,
-            700.76318359375
-          ]
-        },
-        {
-          "name": "anal_base_ant",
-          "label": "Anal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            673.9769897460938,
-            735.70703125
-          ],
-          "ours": [
-            654.51416015625,
-            736.5477294921875
-          ],
-          "mfld": [
-            662.5225219726562,
-            732.9959716796875
-          ]
-        },
-        {
-          "name": "anal_base_post",
-          "label": "Anal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            425.49700927734375,
-            747.31103515625
-          ],
-          "ours": [
-            420.2886047363281,
-            739.2540283203125
-          ],
-          "mfld": [
-            402.52423095703125,
-            748.696533203125
-          ]
-        },
-        {
-          "name": "anal_tip",
-          "label": "Anal Fin Tip",
-          "visible": true,
-          "gt": [
-            590.1079711914062,
-            1035.81298828125
-          ],
-          "ours": [
-            551.2859497070312,
-            1053.725830078125
-          ],
-          "mfld": [
-            559.5712280273438,
-            1048.717529296875
-          ]
-        }
-      ]
-    },
-    {
-      "image_id": "507",
-      "file_name": "download (48)_jpg.rf.xbESzIWEhGGdGsGVoq7h.jpg",
-      "width": 730,
-      "height": 1280,
-      "body_length_px": 419.60693359375,
-      "ours_mean_px": 14.61274528503418,
-      "mfld_mean_px": 43.54331484351716,
-      "keypoints": [
-        {
-          "name": "snout_tip",
-          "label": "Snout Tip",
-          "visible": true,
-          "gt": [
-            4.1670002937316895,
-            479.16705322265625
-          ],
-          "ours": [
-            6.1618242263793945,
-            477.1497497558594
-          ],
-          "mfld": [
-            17.1809024810791,
-            479.6145324707031
-          ]
-        },
-        {
-          "name": "eye_center",
-          "label": "Eye Center",
-          "visible": true,
-          "gt": [
-            45.83300018310547,
-            494.16705322265625
-          ],
-          "ours": [
-            47.62696075439453,
-            493.79278564453125
-          ],
-          "mfld": [
-            39.45173263549805,
-            490.45391845703125
-          ]
-        },
-        {
-          "name": "dorsal_base_ant",
-          "label": "Dorsal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            287.5000305175781,
-            446.66705322265625
-          ],
-          "ours": [
-            285.5250244140625,
-            446.98663330078125
-          ],
-          "mfld": [
-            279.45751953125,
-            445.193115234375
-          ]
-        },
-        {
-          "name": "dorsal_base_post",
-          "label": "Dorsal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            365.8330383300781,
-            482.50006103515625
-          ],
-          "ours": [
-            371.2210998535156,
-            491.6634826660156
-          ],
-          "mfld": [
-            374.6642150878906,
-            492.7607116699219
-          ]
-        },
-        {
-          "name": "dorsal_tip",
-          "label": "Dorsal Fin Tip",
-          "visible": true,
-          "gt": [
-            582.404052734375,
-            442.06402587890625
-          ],
-          "ours": [
-            570.9832763671875,
-            445.2596740722656
-          ],
-          "mfld": [
-            537.1448974609375,
-            406.694580078125
-          ]
-        },
-        {
-          "name": "peduncle_top",
-          "label": "Caudal Peduncle Top",
-          "visible": true,
-          "gt": [
-            438.1020202636719,
-            502.46405029296875
-          ],
-          "ours": [
-            433.63995361328125,
-            521.077880859375
-          ],
-          "mfld": [
-            426.68243408203125,
-            514.2858276367188
-          ]
-        },
-        {
-          "name": "peduncle_bottom",
-          "label": "Caudal Peduncle Bottom",
-          "visible": true,
-          "gt": [
-            398.0,
-            594.0000610351562
-          ],
-          "ours": [
-            390.1064453125,
-            595.581787109375
-          ],
-          "mfld": [
-            407.87750244140625,
-            612.2749633789062
-          ]
-        },
-        {
-          "name": "caudal_tip_upper",
-          "label": "Caudal Fin Tip (Upper)",
-          "visible": true,
-          "gt": [
-            650.8809814453125,
-            435.7840576171875
-          ],
-          "ours": [
-            629.2071533203125,
-            431.67535400390625
-          ],
-          "mfld": [
-            566.2139282226562,
-            432.94769287109375
-          ]
-        },
-        {
-          "name": "caudal_tip_lower",
-          "label": "Caudal Fin Tip (Lower)",
-          "visible": true,
-          "gt": [
-            332.5680236816406,
-            782.5390625
-          ],
-          "ours": [
-            333.14630126953125,
-            789.123291015625
-          ],
-          "mfld": [
-            427.0862731933594,
-            834.9483642578125
-          ]
-        },
-        {
-          "name": "caudal_center",
-          "label": "Caudal Fin Center",
-          "visible": true,
-          "gt": [
-            634.114990234375,
-            765.0330810546875
-          ],
-          "ours": [
-            661.5964965820312,
-            746.3956298828125
-          ],
-          "mfld": [
-            703.4083251953125,
-            671.102783203125
-          ]
-        },
-        {
-          "name": "anal_base_ant",
-          "label": "Anal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            198.83401489257812,
-            575.330078125
-          ],
-          "ours": [
-            169.3599853515625,
-            586.4890747070312
-          ],
-          "mfld": [
-            183.8121795654297,
-            578.2947998046875
-          ]
-        },
-        {
-          "name": "anal_base_post",
-          "label": "Anal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            388.40802001953125,
-            602.6290283203125
-          ],
-          "ours": [
-            383.72967529296875,
-            603.285888671875
-          ],
-          "mfld": [
-            411.5885009765625,
-            614.973876953125
-          ]
-        },
-        {
-          "name": "anal_tip",
-          "label": "Anal Fin Tip",
-          "visible": true,
-          "gt": [
-            299.86102294921875,
-            894.64306640625
-          ],
-          "ours": [
-            267.00982666015625,
-            881.1888427734375
-          ],
-          "mfld": [
-            347.5642395019531,
-            832.6716918945312
-          ]
-        }
-      ]
-    },
-    {
-      "image_id": "447",
-      "file_name": "704167380_1447736127366996_3582019693240160231_n_jpg.rf.yWCsvUWSsAsd8WChJnew.jpg",
-      "width": 1152,
-      "height": 2048,
-      "body_length_px": 488.34326171875,
-      "ours_mean_px": 14.446271896362305,
-      "mfld_mean_px": 30.064740268594086,
-      "keypoints": [
-        {
-          "name": "snout_tip",
-          "label": "Snout Tip",
-          "visible": true,
-          "gt": [
-            117.70800018310547,
-            928.3259887695312
-          ],
-          "ours": [
-            114.26428985595703,
-            925.5943603515625
-          ],
-          "mfld": [
-            112.11326599121094,
-            921.6898193359375
-          ]
-        },
-        {
-          "name": "eye_center",
-          "label": "Eye Center",
-          "visible": true,
-          "gt": [
-            170.322998046875,
-            921.4140014648438
-          ],
-          "ours": [
-            168.38270568847656,
-            922.2720947265625
-          ],
-          "mfld": [
-            165.8461151123047,
-            920.5865478515625
-          ]
-        },
-        {
-          "name": "dorsal_base_ant",
-          "label": "Dorsal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            415.64501953125,
-            789.592041015625
-          ],
-          "ours": [
-            412.8919372558594,
-            788.1251831054688
-          ],
-          "mfld": [
-            426.2834777832031,
-            785.7161865234375
-          ]
-        },
-        {
-          "name": "dorsal_base_post",
-          "label": "Dorsal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            520.239990234375,
-            805.43603515625
-          ],
-          "ours": [
-            529.2930908203125,
-            804.370361328125
-          ],
-          "mfld": [
-            534.927734375,
-            809.4832153320312
-          ]
-        },
-        {
-          "name": "dorsal_tip",
-          "label": "Dorsal Fin Tip",
-          "visible": true,
-          "gt": [
-            520.239990234375,
-            547.676025390625
-          ],
-          "ours": [
-            547.354248046875,
-            549.4994506835938
-          ],
-          "mfld": [
-            562.4228515625,
-            546.312744140625
-          ]
-        },
-        {
-          "name": "peduncle_top",
-          "label": "Caudal Peduncle Top",
-          "visible": true,
-          "gt": [
-            582.5130004882812,
-            813.35400390625
-          ],
-          "ours": [
-            592.8385620117188,
-            802.5810546875
-          ],
-          "mfld": [
-            606.18408203125,
-            817.069580078125
-          ]
-        },
-        {
-          "name": "peduncle_bottom",
-          "label": "Caudal Peduncle Bottom",
-          "visible": true,
-          "gt": [
-            621.6409912109375,
-            918.947021484375
-          ],
-          "ours": [
-            608.8895263671875,
-            917.6529541015625
-          ],
-          "mfld": [
-            616.1162719726562,
-            917.2755126953125
-          ]
-        },
-        {
-          "name": "caudal_tip_upper",
-          "label": "Caudal Fin Tip (Upper)",
-          "visible": true,
-          "gt": [
-            644.7319946289062,
-            593.333984375
-          ],
-          "ours": [
-            637.869140625,
-            597.563232421875
-          ],
-          "mfld": [
-            580.609375,
-            586.4179077148438
-          ]
-        },
-        {
-          "name": "caudal_tip_lower",
-          "label": "Caudal Fin Tip (Lower)",
-          "visible": true,
-          "gt": [
-            641.7680053710938,
-            1085.1390380859375
-          ],
-          "ours": [
-            659.877197265625,
-            1106.0654296875
-          ],
-          "mfld": [
-            715.1781616210938,
-            1126.486083984375
-          ]
-        },
-        {
-          "name": "caudal_center",
-          "label": "Caudal Fin Center",
-          "visible": true,
-          "gt": [
-            926.998046875,
-            894.218994140625
-          ],
-          "ours": [
-            930.94677734375,
-            886.31103515625
-          ],
-          "mfld": [
-            918.840576171875,
-            946.3240966796875
-          ]
-        },
-        {
-          "name": "anal_base_ant",
-          "label": "Anal Fin Base (Anterior)",
-          "visible": true,
-          "gt": [
-            345.3499755859375,
-            978.7869873046875
-          ],
-          "ours": [
-            339.2367248535156,
-            976.4552001953125
-          ],
-          "mfld": [
-            351.5404052734375,
-            981.6557006835938
-          ]
-        },
-        {
-          "name": "anal_base_post",
-          "label": "Anal Fin Base (Posterior)",
-          "visible": true,
-          "gt": [
-            612.8070068359375,
-            923.16796875
-          ],
-          "ours": [
-            606.7782592773438,
-            923.286865234375
-          ],
-          "mfld": [
-            614.0866088867188,
-            925.7259521484375
-          ]
-        },
-        {
-          "name": "anal_tip",
-          "label": "Anal Fin Tip",
-          "visible": true,
-          "gt": [
-            493.1700134277344,
-            1190.8349609375
-          ],
-          "ours": [
-            548.5126342773438,
-            1204.42724609375
-          ],
-          "mfld": [
-            558.9024658203125,
-            1208.0245361328125
-          ]
-        }
-      ]
-    },
-    {
-      "image_id": "79",
-      "file_name": "fix_Screenshot 2026-09-15 132259_png_jpg.rf.7Bwsqr9TNxMrgv4qrRTF.jpg",
-      "width": 593,
-      "height": 575,
-      "body_length_px": 318.89373779296875,
-      "ours_mean_px": 5.625305652618408,
-      "mfld_mean_px": 28.28446450292334,
+      "body_length_px": 506.7178955078125,
+      "ours_mean_px": 14.061380386352539,
+      "mfld_mean_px": 28.781239173665476,
       "keypoints": [
         {
           "name": "snout_tip",
@@ -1638,15 +242,15 @@
           "visible": true,
           "gt": [
             80.0,
-            149.99998474121094
+            474.0
           ],
           "ours": [
-            81.61520385742188,
-            150.50067138671875
+            83.28585052490234,
+            469.978271484375
           ],
           "mfld": [
-            86.5024185180664,
-            150.9307861328125
+            82.04193115234375,
+            478.2462463378906
           ]
         },
         {
@@ -1654,16 +258,16 @@
           "label": "Eye Center",
           "visible": true,
           "gt": [
-            125.71399688720703,
-            170.7139892578125
+            143.0,
+            474.0
           ],
           "ours": [
-            125.40846252441406,
-            171.35009765625
+            145.24143981933594,
+            473.7477722167969
           ],
           "mfld": [
-            121.7634506225586,
-            168.57655334472656
+            139.26564025878906,
+            482.0785217285156
           ]
         },
         {
@@ -1671,16 +275,16 @@
           "label": "Dorsal Fin Base (Anterior)",
           "visible": true,
           "gt": [
-            302.8569641113281,
-            167.8569793701172
+            413.0000305175781,
+            368.0
           ],
           "ours": [
-            304.6051330566406,
-            168.6951446533203
+            410.0447998046875,
+            370.4932556152344
           ],
           "mfld": [
-            295.98309326171875,
-            166.55511474609375
+            403.3131103515625,
+            369.62548828125
           ]
         },
         {
@@ -1688,16 +292,16 @@
           "label": "Dorsal Fin Base (Posterior)",
           "visible": true,
           "gt": [
-            354.2859802246094,
-            210.7139892578125
+            525.0,
+            408.9999694824219
           ],
           "ours": [
-            353.6528015136719,
-            209.94064331054688
+            524.4940185546875,
+            406.1826171875
           ],
           "mfld": [
-            349.50238037109375,
-            209.8963623046875
+            514.1162719726562,
+            407.05535888671875
           ]
         },
         {
@@ -1705,16 +309,16 @@
           "label": "Dorsal Fin Tip",
           "visible": true,
           "gt": [
-            469.0759582519531,
-            55.519996643066406
+            738.0,
+            151.0
           ],
           "ours": [
-            457.9816589355469,
-            57.8367919921875
+            652.458740234375,
+            138.9581298828125
           ],
           "mfld": [
-            429.8523254394531,
-            62.876461029052734
+            669.9502563476562,
+            153.77316284179688
           ]
         },
         {
@@ -1722,16 +326,16 @@
           "label": "Caudal Peduncle Top",
           "visible": true,
           "gt": [
-            390.8819885253906,
-            222.1699981689453
+            591.3349609375,
+            416.1410217285156
           ],
           "ours": [
-            388.4544372558594,
-            223.43045043945312
+            599.044921875,
+            411.89898681640625
           ],
           "mfld": [
-            386.3114013671875,
-            224.6298828125
+            591.425537109375,
+            420.38690185546875
           ]
         },
         {
@@ -1739,16 +343,16 @@
           "label": "Caudal Peduncle Bottom",
           "visible": true,
           "gt": [
-            368.79296875,
-            294.9999694824219
+            582.0950317382812,
+            535.2969970703125
           ],
           "ours": [
-            366.31500244140625,
-            297.3511962890625
+            588.5093383789062,
+            526.8463134765625
           ],
           "mfld": [
-            366.25726318359375,
-            298.2713317871094
+            558.0499267578125,
+            543.7867431640625
           ]
         },
         {
@@ -1756,16 +360,16 @@
           "label": "Caudal Fin Tip (Upper)",
           "visible": true,
           "gt": [
-            423.8589782714844,
-            116.63299560546875
+            749.33203125,
+            186.14199829101562
           ],
           "ours": [
-            428.5986633300781,
-            100.68795776367188
+            749.895263671875,
+            165.56851196289062
           ],
           "mfld": [
-            452.1663818359375,
-            89.2522964477539
+            684.9879760742188,
+            192.140380859375
           ]
         },
         {
@@ -1773,16 +377,16 @@
           "label": "Caudal Fin Tip (Lower)",
           "visible": true,
           "gt": [
-            323.6709899902344,
-            407.56298828125
+            597.9500122070312,
+            779.490966796875
           ],
           "ours": [
-            317.9425964355469,
-            416.3566589355469
+            600.2014770507812,
+            774.8096923828125
           ],
           "mfld": [
-            393.6123962402344,
-            454.6271667480469
+            566.13623046875,
+            803.5433349609375
           ]
         },
         {
@@ -1790,16 +394,16 @@
           "label": "Caudal Fin Center",
           "visible": true,
           "gt": [
-            543.0089721679688,
-            369.53497314453125
+            964.0,
+            578.0
           ],
           "ours": [
-            544.6973266601562,
-            362.6300048828125
+            954.7664794921875,
+            574.02392578125
           ],
           "mfld": [
-            540.1868896484375,
-            318.0313720703125
+            954.8905029296875,
+            520.1759643554688
           ]
         },
         {
@@ -1807,16 +411,16 @@
           "label": "Anal Fin Base (Anterior)",
           "visible": true,
           "gt": [
-            182.82899475097656,
-            257.1609802246094
+            299.0,
+            557.0
           ],
           "ours": [
-            179.12322998046875,
-            261.7804260253906
+            289.7289733886719,
+            551.4808349609375
           ],
           "mfld": [
-            170.55438232421875,
-            255.76495361328125
+            296.85894775390625,
+            554.452880859375
           ]
         },
         {
@@ -1824,16 +428,16 @@
           "label": "Anal Fin Base (Posterior)",
           "visible": true,
           "gt": [
-            364.61700439453125,
-            302.06097412109375
+            574.7030029296875,
+            538.990966796875
           ],
           "ours": [
-            360.9416198730469,
-            302.1541442871094
+            582.9442138671875,
+            538.1143798828125
           ],
           "mfld": [
-            364.06005859375,
-            302.1516418457031
+            555.5615234375,
+            548.7354125976562
           ]
         },
         {
@@ -1841,44 +445,44 @@
           "label": "Anal Fin Tip",
           "visible": true,
           "gt": [
-            181.60899353027344,
-            443.36700439453125
+            429.20196533203125,
+            856.552001953125
           ],
           "ours": [
-            178.5203399658203,
-            449.05517578125
+            424.17376708984375,
+            850.432861328125
           ],
           "mfld": [
-            272.37481689453125,
-            500.7201843261719
+            379.0966796875,
+            836.5136108398438
           ]
         }
       ]
     },
     {
-      "image_id": "996",
-      "file_name": "1789108825885_jpg.rf.cQyhH8Caf7SBaEv7JGJn.jpg",
-      "width": 2065,
-      "height": 2262,
-      "body_length_px": 870.2680053710938,
-      "ours_mean_px": 28.88656234741211,
-      "mfld_mean_px": 51.64450861605285,
+      "image_id": "1123",
+      "file_name": "fix_Screenshot 2026-09-13 114435_png_png_jpg.rf.6pBuQCPcWVMkZkUpTOPA.jpg",
+      "width": 677,
+      "height": 570,
+      "body_length_px": 316.6810607910156,
+      "ours_mean_px": 11.693439483642578,
+      "mfld_mean_px": 46.563576826420864,
       "keypoints": [
         {
           "name": "snout_tip",
           "label": "Snout Tip",
           "visible": true,
           "gt": [
-            250.02200317382812,
-            992.8569946289062
+            77.33299255371094,
+            371.9999694824219
           ],
           "ours": [
-            249.52418518066406,
-            989.51220703125
+            77.59269714355469,
+            371.04559326171875
           ],
           "mfld": [
-            239.50494384765625,
-            984.6475219726562
+            86.4508056640625,
+            367.93865966796875
           ]
         },
         {
@@ -1886,16 +490,16 @@
           "label": "Eye Center",
           "visible": true,
           "gt": [
-            341.8910217285156,
-            980.1929931640625
+            130.6669921875,
+            361.33294677734375
           ],
           "ours": [
-            347.267578125,
-            979.551513671875
+            131.20631408691406,
+            361.96649169921875
           ],
           "mfld": [
-            322.02313232421875,
-            986.7769775390625
+            121.60773468017578,
+            362.8962707519531
           ]
         },
         {
@@ -1903,16 +507,16 @@
           "label": "Dorsal Fin Base (Anterior)",
           "visible": true,
           "gt": [
-            791.72900390625,
-            766.4830322265625
+            249.99998474121094,
+            232.6669921875
           ],
           "ours": [
-            783.3677978515625,
-            763.513671875
+            247.4425506591797,
+            233.8624267578125
           ],
           "mfld": [
-            763.2344970703125,
-            764.192138671875
+            241.08863830566406,
+            213.77810668945312
           ]
         },
         {
@@ -1920,16 +524,16 @@
           "label": "Dorsal Fin Base (Posterior)",
           "visible": true,
           "gt": [
-            964.3790283203125,
-            780.7310180664062
+            313.9999694824219,
+            226.6669921875
           ],
           "ours": [
-            965.9041748046875,
-            773.7658081054688
+            312.06146240234375,
+            227.2318115234375
           ],
           "mfld": [
-            963.1470947265625,
-            778.1146240234375
+            309.0123291015625,
+            212.6056671142578
           ]
         },
         {
@@ -1937,16 +541,16 @@
           "label": "Dorsal Fin Tip",
           "visible": true,
           "gt": [
-            1022.5,
-            367.5
+            287.9999694824219,
+            38.666996002197266
           ],
           "ours": [
-            1122.9620361328125,
-            357.8723449707031
+            307.2225646972656,
+            33.8833122253418
           ],
           "mfld": [
-            1167.456298828125,
-            301.4156494140625
+            357.06390380859375,
+            45.381744384765625
           ]
         },
         {
@@ -1954,16 +558,16 @@
           "label": "Caudal Peduncle Top",
           "visible": true,
           "gt": [
-            1108.510009765625,
-            755.2000122070312
+            348.0509948730469,
+            215.0999755859375
           ],
           "ours": [
-            1097.397216796875,
-            761.2101440429688
+            354.804931640625,
+            211.2620849609375
           ],
           "mfld": [
-            1097.293212890625,
-            765.2601318359375
+            359.5736999511719,
+            206.07325744628906
           ]
         },
         {
@@ -1971,16 +575,16 @@
           "label": "Caudal Peduncle Bottom",
           "visible": true,
           "gt": [
-            1108.510009765625,
-            945.10400390625
+            384.260986328125,
+            269.1449890136719
           ],
           "ours": [
-            1115.0003662109375,
-            943.8261108398438
+            389.2272033691406,
+            273.9739074707031
           ],
           "mfld": [
-            1098.58642578125,
-            972.9734497070312
+            367.9400329589844,
+            267.1614685058594
           ]
         },
         {
@@ -1988,16 +592,16 @@
           "label": "Caudal Fin Tip (Upper)",
           "visible": true,
           "gt": [
-            1189.720947265625,
-            308.0359802246094
+            331.2969970703125,
+            53.505001068115234
           ],
           "ours": [
-            1163.1600341796875,
-            354.0328674316406
+            326.5815124511719,
+            54.39418411254883
           ],
           "mfld": [
-            1202.4547119140625,
-            394.7933654785156
+            367.4864501953125,
+            75.65116119384766
           ]
         },
         {
@@ -2005,16 +609,16 @@
           "label": "Caudal Fin Tip (Lower)",
           "visible": true,
           "gt": [
-            1114.8819580078125,
-            1434.8199462890625
+            532.344970703125,
+            379.39697265625
           ],
           "ours": [
-            1088.0770263671875,
-            1405.919921875
+            496.3433532714844,
+            380.0567626953125
           ],
           "mfld": [
-            1168.7984619140625,
-            1427.84765625
+            398.7288513183594,
+            418.5167541503906
           ]
         },
         {
@@ -2022,16 +626,16 @@
           "label": "Caudal Fin Center",
           "visible": true,
           "gt": [
-            1693.679931640625,
-            942.89599609375
+            578.282958984375,
+            182.13198852539062
           ],
           "ours": [
-            1683.3173828125,
-            925.331787109375
+            573.9898681640625,
+            167.93431091308594
           ],
           "mfld": [
-            1672.8770751953125,
-            963.18798828125
+            541.0182495117188,
+            335.6458435058594
           ]
         },
         {
@@ -2039,16 +643,16 @@
           "label": "Anal Fin Base (Anterior)",
           "visible": true,
           "gt": [
-            637.0869750976562,
-            1069.72900390625
+            230.17398071289062,
+            379.9819641113281
           ],
           "ours": [
-            642.702880859375,
-            1070.2987060546875
+            238.34669494628906,
+            383.62109375
           ],
           "mfld": [
-            614.8745727539062,
-            1103.5072021484375
+            231.17027282714844,
+            359.3296203613281
           ]
         },
         {
@@ -2056,16 +660,16 @@
           "label": "Anal Fin Base (Posterior)",
           "visible": true,
           "gt": [
-            1099.3160400390625,
-            960.2210083007812
+            385.36297607421875,
+            272.6939697265625
           ],
           "ours": [
-            1110.3037109375,
-            956.181396484375
+            390.6028747558594,
+            276.2548522949219
           ],
           "mfld": [
-            1094.8563232421875,
-            986.7575073242188
+            368.1983642578125,
+            271.6640930175781
           ]
         },
         {
@@ -2073,25 +677,1417 @@
           "label": "Anal Fin Tip",
           "visible": true,
           "gt": [
-            1010.0,
-            1707.5
+            456.0,
+            532.6669311523438
           ],
           "ours": [
-            913.4196166992188,
-            1680.5203857421875
+            492.4093017578125,
+            516.280029296875
           ],
           "mfld": [
-            858.2371826171875,
-            1647.42919921875
+            385.4398193359375,
+            516.5303344726562
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "1369",
+      "file_name": "hmblueorange_jpg.rf.S42GRDgvSmkQGEYDJ4SI.jpg",
+      "width": 612,
+      "height": 408,
+      "body_length_px": 172.40293884277344,
+      "ours_mean_px": 6.58618688583374,
+      "mfld_mean_px": 17.557455419771493,
+      "keypoints": [
+        {
+          "name": "snout_tip",
+          "label": "Snout Tip",
+          "visible": true,
+          "gt": [
+            188.82797241210938,
+            191.67799377441406
+          ],
+          "ours": [
+            189.80532836914062,
+            191.8577117919922
+          ],
+          "mfld": [
+            187.8024444580078,
+            193.0440216064453
+          ]
+        },
+        {
+          "name": "eye_center",
+          "label": "Eye Center",
+          "visible": true,
+          "gt": [
+            204.5039825439453,
+            193.8159942626953
+          ],
+          "ours": [
+            204.89962768554688,
+            193.54148864746094
+          ],
+          "mfld": [
+            209.733642578125,
+            194.6111297607422
+          ]
+        },
+        {
+          "name": "dorsal_base_ant",
+          "label": "Dorsal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            294.99896240234375,
+            152.4879913330078
+          ],
+          "ours": [
+            300.16583251953125,
+            153.45326232910156
+          ],
+          "mfld": [
+            306.98016357421875,
+            150.996337890625
+          ]
+        },
+        {
+          "name": "dorsal_base_post",
+          "label": "Dorsal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            336.64398193359375,
+            156.25399780273438
+          ],
+          "ours": [
+            334.6627502441406,
+            158.61398315429688
+          ],
+          "mfld": [
+            355.104248046875,
+            160.9681854248047
+          ]
+        },
+        {
+          "name": "dorsal_tip",
+          "label": "Dorsal Fin Tip",
+          "visible": true,
+          "gt": [
+            420.64398193359375,
+            110.25399017333984
+          ],
+          "ours": [
+            412.5081787109375,
+            106.5186767578125
+          ],
+          "mfld": [
+            414.0225830078125,
+            106.1025161743164
+          ]
+        },
+        {
+          "name": "peduncle_top",
+          "label": "Caudal Peduncle Top",
+          "visible": true,
+          "gt": [
+            360.69696044921875,
+            156.94598388671875
+          ],
+          "ours": [
+            367.16888427734375,
+            162.33767700195312
+          ],
+          "mfld": [
+            380.3702697753906,
+            163.40957641601562
+          ]
+        },
+        {
+          "name": "peduncle_bottom",
+          "label": "Caudal Peduncle Bottom",
+          "visible": true,
+          "gt": [
+            360.4429626464844,
+            196.24598693847656
+          ],
+          "ours": [
+            358.44281005859375,
+            196.7668914794922
+          ],
+          "mfld": [
+            375.63739013671875,
+            201.2057647705078
+          ]
+        },
+        {
+          "name": "caudal_tip_upper",
+          "label": "Caudal Fin Tip (Upper)",
+          "visible": true,
+          "gt": [
+            459.5799560546875,
+            135.39498901367188
+          ],
+          "ours": [
+            455.99249267578125,
+            136.47930908203125
+          ],
+          "mfld": [
+            428.58233642578125,
+            123.91455078125
+          ]
+        },
+        {
+          "name": "caudal_tip_lower",
+          "label": "Caudal Fin Tip (Lower)",
+          "visible": true,
+          "gt": [
+            423.57696533203125,
+            283.9739685058594
+          ],
+          "ours": [
+            418.32470703125,
+            283.9842224121094
+          ],
+          "mfld": [
+            396.0596618652344,
+            275.03411865234375
+          ]
+        },
+        {
+          "name": "caudal_center",
+          "label": "Caudal Fin Center",
+          "visible": true,
+          "gt": [
+            468.70794677734375,
+            225.40399169921875
+          ],
+          "ours": [
+            462.39569091796875,
+            239.06576538085938
+          ],
+          "mfld": [
+            475.9320983886719,
+            195.86920166015625
+          ]
+        },
+        {
+          "name": "anal_base_ant",
+          "label": "Anal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            273.0259704589844,
+            214.47698974609375
+          ],
+          "ours": [
+            276.5367431640625,
+            215.865966796875
+          ],
+          "mfld": [
+            296.5268249511719,
+            218.91200256347656
+          ]
+        },
+        {
+          "name": "anal_base_post",
+          "label": "Anal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            359.3179626464844,
+            197.1409912109375
+          ],
+          "ours": [
+            357.1758117675781,
+            199.31399536132812
+          ],
+          "mfld": [
+            375.16375732421875,
+            204.0940399169922
+          ]
+        },
+        {
+          "name": "anal_tip",
+          "label": "Anal Fin Tip",
+          "visible": true,
+          "gt": [
+            367.56298828125,
+            294.09698486328125
+          ],
+          "ours": [
+            390.6867370605469,
+            304.81829833984375
+          ],
+          "mfld": [
+            379.31854248046875,
+            296.5186767578125
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "1061",
+      "file_name": "imgi_110_PINK96_jpeg_jpeg.rf.nstZtSaAfzriugAPEOtM.jpeg",
+      "width": 533,
+      "height": 533,
+      "body_length_px": 291.56793212890625,
+      "ours_mean_px": 7.2533769607543945,
+      "mfld_mean_px": 12.061394943292271,
+      "keypoints": [
+        {
+          "name": "snout_tip",
+          "label": "Snout Tip",
+          "visible": true,
+          "gt": [
+            518.75,
+            218.75001525878906
+          ],
+          "ours": [
+            519.2442016601562,
+            218.73060607910156
+          ],
+          "mfld": [
+            516.99365234375,
+            217.96224975585938
+          ]
+        },
+        {
+          "name": "eye_center",
+          "label": "Eye Center",
+          "visible": true,
+          "gt": [
+            501.3330078125,
+            223.3330078125
+          ],
+          "ours": [
+            500.9293212890625,
+            223.49098205566406
+          ],
+          "mfld": [
+            495.00738525390625,
+            223.2891845703125
+          ]
+        },
+        {
+          "name": "dorsal_base_ant",
+          "label": "Dorsal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            340.6670227050781,
+            162.0
+          ],
+          "ours": [
+            339.1221618652344,
+            162.23675537109375
+          ],
+          "mfld": [
+            340.065673828125,
+            161.14450073242188
+          ]
+        },
+        {
+          "name": "dorsal_base_post",
+          "label": "Dorsal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            257.3330078125,
+            182.00001525878906
+          ],
+          "ours": [
+            267.2391662597656,
+            180.53318786621094
+          ],
+          "mfld": [
+            268.6512145996094,
+            182.12203979492188
+          ]
+        },
+        {
+          "name": "dorsal_tip",
+          "label": "Dorsal Fin Tip",
+          "visible": true,
+          "gt": [
+            176.66700744628906,
+            37.333003997802734
+          ],
+          "ours": [
+            192.8004150390625,
+            33.22028732299805
+          ],
+          "mfld": [
+            216.2246856689453,
+            32.327022552490234
+          ]
+        },
+        {
+          "name": "peduncle_top",
+          "label": "Caudal Peduncle Top",
+          "visible": true,
+          "gt": [
+            231.1999969482422,
+            179.12599182128906
+          ],
+          "ours": [
+            229.93850708007812,
+            178.59739685058594
+          ],
+          "mfld": [
+            228.42576599121094,
+            179.291015625
+          ]
+        },
+        {
+          "name": "peduncle_bottom",
+          "label": "Caudal Peduncle Bottom",
+          "visible": true,
+          "gt": [
+            223.20001220703125,
+            251.9040069580078
+          ],
+          "ours": [
+            220.10708618164062,
+            248.01309204101562
+          ],
+          "mfld": [
+            223.42626953125,
+            247.00592041015625
+          ]
+        },
+        {
+          "name": "caudal_tip_upper",
+          "label": "Caudal Fin Tip (Upper)",
+          "visible": true,
+          "gt": [
+            184.8000030517578,
+            47.16400146484375
+          ],
+          "ours": [
+            201.1327667236328,
+            61.86518096923828
+          ],
+          "mfld": [
+            202.74114990234375,
+            52.40808868408203
+          ]
+        },
+        {
+          "name": "caudal_tip_lower",
+          "label": "Caudal Fin Tip (Lower)",
+          "visible": true,
+          "gt": [
+            168.8000030517578,
+            379.0669860839844
+          ],
+          "ours": [
+            169.48020935058594,
+            379.8681335449219
+          ],
+          "mfld": [
+            189.0839385986328,
+            381.2573547363281
+          ]
+        },
+        {
+          "name": "caudal_center",
+          "label": "Caudal Fin Center",
+          "visible": true,
+          "gt": [
+            31.336002349853516,
+            241.97900390625
+          ],
+          "ours": [
+            25.83053207397461,
+            220.9947052001953
+          ],
+          "mfld": [
+            27.10258674621582,
+            214.50572204589844
+          ]
+        },
+        {
+          "name": "anal_base_ant",
+          "label": "Anal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            395.5019836425781,
+            276.1800231933594
+          ],
+          "ours": [
+            397.3681640625,
+            277.32647705078125
+          ],
+          "mfld": [
+            399.9374694824219,
+            278.3387451171875
+          ]
+        },
+        {
+          "name": "anal_base_post",
+          "label": "Anal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            220.8769989013672,
+            253.7770233154297
+          ],
+          "ours": [
+            219.8772430419922,
+            251.26959228515625
+          ],
+          "mfld": [
+            224.70863342285156,
+            250.5801239013672
+          ]
+        },
+        {
+          "name": "anal_tip",
+          "label": "Anal Fin Tip",
+          "visible": true,
+          "gt": [
+            300.07501220703125,
+            460.885009765625
+          ],
+          "ours": [
+            306.5514831542969,
+            454.36279296875
+          ],
+          "mfld": [
+            310.3037109375,
+            454.9757385253906
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "778",
+      "file_name": "13_jpg.rf.7LYvSgj3J0PoNLgH0w4j.jpg",
+      "width": 485,
+      "height": 357,
+      "body_length_px": 214.70013427734375,
+      "ours_mean_px": 10.207433700561523,
+      "mfld_mean_px": 13.796804518168832,
+      "keypoints": [
+        {
+          "name": "snout_tip",
+          "label": "Snout Tip",
+          "visible": true,
+          "gt": [
+            423.9700012207031,
+            102.38499450683594
+          ],
+          "ours": [
+            421.6329040527344,
+            100.71003723144531
+          ],
+          "mfld": [
+            423.1773376464844,
+            99.31482696533203
+          ]
+        },
+        {
+          "name": "eye_center",
+          "label": "Eye Center",
+          "visible": true,
+          "gt": [
+            403.5920104980469,
+            109.88798522949219
+          ],
+          "ours": [
+            401.03143310546875,
+            110.25871276855469
+          ],
+          "mfld": [
+            404.1625671386719,
+            107.42416381835938
+          ]
+        },
+        {
+          "name": "dorsal_base_ant",
+          "label": "Dorsal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            289.3689880371094,
+            96.489990234375
+          ],
+          "ours": [
+            287.4071960449219,
+            97.03433227539062
+          ],
+          "mfld": [
+            295.3836669921875,
+            95.23257446289062
+          ]
+        },
+        {
+          "name": "dorsal_base_post",
+          "label": "Dorsal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            237.35198974609375,
+            125.43099975585938
+          ],
+          "ours": [
+            239.42758178710938,
+            124.86503601074219
+          ],
+          "mfld": [
+            244.95327758789062,
+            122.27274322509766
+          ]
+        },
+        {
+          "name": "dorsal_tip",
+          "label": "Dorsal Fin Tip",
+          "visible": true,
+          "gt": [
+            206.25,
+            4.167003631591797
+          ],
+          "ours": [
+            188.2350616455078,
+            9.023082733154297
+          ],
+          "mfld": [
+            203.88758850097656,
+            9.599783897399902
+          ]
+        },
+        {
+          "name": "peduncle_top",
+          "label": "Caudal Peduncle Top",
+          "visible": true,
+          "gt": [
+            214.82899475097656,
+            130.79098510742188
+          ],
+          "ours": [
+            214.6754608154297,
+            131.0248260498047
+          ],
+          "mfld": [
+            212.0579376220703,
+            129.75045776367188
+          ]
+        },
+        {
+          "name": "peduncle_bottom",
+          "label": "Caudal Peduncle Bottom",
+          "visible": true,
+          "gt": [
+            216.97500610351562,
+            179.8820037841797
+          ],
+          "ours": [
+            221.83255004882812,
+            181.21275329589844
+          ],
+          "mfld": [
+            218.1230010986328,
+            179.99317932128906
+          ]
+        },
+        {
+          "name": "caudal_tip_upper",
+          "label": "Caudal Fin Tip (Upper)",
+          "visible": true,
+          "gt": [
+            129.84298706054688,
+            30.119998931884766
+          ],
+          "ours": [
+            161.5265350341797,
+            17.468273162841797
+          ],
+          "mfld": [
+            177.9887237548828,
+            24.75051498413086
+          ]
+        },
+        {
+          "name": "caudal_tip_lower",
+          "label": "Caudal Fin Tip (Lower)",
+          "visible": true,
+          "gt": [
+            264.5,
+            268.5
+          ],
+          "ours": [
+            260.401611328125,
+            272.7178649902344
+          ],
+          "mfld": [
+            241.70458984375,
+            301.4466552734375
+          ]
+        },
+        {
+          "name": "caudal_center",
+          "label": "Caudal Fin Center",
+          "visible": true,
+          "gt": [
+            47.659000396728516,
+            200.81100463867188
+          ],
+          "ours": [
+            61.74549865722656,
+            214.8770751953125
+          ],
+          "mfld": [
+            52.4102897644043,
+            175.04098510742188
+          ]
+        },
+        {
+          "name": "anal_base_ant",
+          "label": "Anal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            357.052978515625,
+            160.28199768066406
+          ],
+          "ours": [
+            354.2762756347656,
+            163.09173583984375
+          ],
+          "mfld": [
+            352.9842834472656,
+            158.31153869628906
+          ]
+        },
+        {
+          "name": "anal_base_post",
+          "label": "Anal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            218.74200439453125,
+            179.8820037841797
+          ],
+          "ours": [
+            223.4453125,
+            184.17257690429688
+          ],
+          "mfld": [
+            219.50819396972656,
+            182.53451538085938
+          ]
+        },
+        {
+          "name": "anal_tip",
+          "label": "Anal Fin Tip",
+          "visible": true,
+          "gt": [
+            315.0,
+            341.6669921875
+          ],
+          "ours": [
+            337.140869140625,
+            323.16815185546875
+          ],
+          "mfld": [
+            295.6912841796875,
+            322.4371643066406
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "796",
+      "file_name": "download (6)_webp_webp_webp.rf.aJ33zzM87KoeAcLNidNw.webp",
+      "width": 723,
+      "height": 1280,
+      "body_length_px": 440.93170166015625,
+      "ours_mean_px": 17.683183670043945,
+      "mfld_mean_px": 35.41392822373031,
+      "keypoints": [
+        {
+          "name": "snout_tip",
+          "label": "Snout Tip",
+          "visible": true,
+          "gt": [
+            718.8890380859375,
+            657.7780151367188
+          ],
+          "ours": [
+            718.3192749023438,
+            658.7838745117188
+          ],
+          "mfld": [
+            700.7701416015625,
+            658.6926879882812
+          ]
+        },
+        {
+          "name": "eye_center",
+          "label": "Eye Center",
+          "visible": true,
+          "gt": [
+            685.5560302734375,
+            658.8890380859375
+          ],
+          "ours": [
+            680.3077392578125,
+            659.4265747070312
+          ],
+          "mfld": [
+            680.9864501953125,
+            666.2576293945312
+          ]
+        },
+        {
+          "name": "dorsal_base_ant",
+          "label": "Dorsal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            470.0000305175781,
+            551.1110229492188
+          ],
+          "ours": [
+            460.95965576171875,
+            552.479248046875
+          ],
+          "mfld": [
+            471.8832702636719,
+            550.553955078125
+          ]
+        },
+        {
+          "name": "dorsal_base_post",
+          "label": "Dorsal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            370.0000305175781,
+            564.4440307617188
+          ],
+          "ours": [
+            370.742919921875,
+            564.5936279296875
+          ],
+          "mfld": [
+            378.0080261230469,
+            567.5731201171875
+          ]
+        },
+        {
+          "name": "dorsal_tip",
+          "label": "Dorsal Fin Tip",
+          "visible": true,
+          "gt": [
+            301.88201904296875,
+            332.5400390625
+          ],
+          "ours": [
+            325.3766784667969,
+            338.70758056640625
+          ],
+          "mfld": [
+            312.42608642578125,
+            345.9369201660156
+          ]
+        },
+        {
+          "name": "peduncle_top",
+          "label": "Caudal Peduncle Top",
+          "visible": true,
+          "gt": [
+            298.5570068359375,
+            563.5599975585938
+          ],
+          "ours": [
+            300.53753662109375,
+            556.2293701171875
+          ],
+          "mfld": [
+            320.79730224609375,
+            555.3551025390625
+          ]
+        },
+        {
+          "name": "peduncle_bottom",
+          "label": "Caudal Peduncle Bottom",
+          "visible": true,
+          "gt": [
+            262.3310241699219,
+            658.4710693359375
+          ],
+          "ours": [
+            288.07763671875,
+            655.871826171875
+          ],
+          "mfld": [
+            312.2789001464844,
+            653.0993041992188
+          ]
+        },
+        {
+          "name": "caudal_tip_upper",
+          "label": "Caudal Fin Tip (Upper)",
+          "visible": true,
+          "gt": [
+            281.06903076171875,
+            397.46600341796875
+          ],
+          "ours": [
+            260.6982116699219,
+            368.00909423828125
+          ],
+          "mfld": [
+            279.1783752441406,
+            378.868896484375
+          ]
+        },
+        {
+          "name": "caudal_tip_lower",
+          "label": "Caudal Fin Tip (Lower)",
+          "visible": true,
+          "gt": [
+            177.38600158691406,
+            807.08203125
+          ],
+          "ours": [
+            190.56527709960938,
+            822.0291137695312
+          ],
+          "mfld": [
+            265.0195007324219,
+            813.8131713867188
+          ]
+        },
+        {
+          "name": "caudal_center",
+          "label": "Caudal Fin Center",
+          "visible": true,
+          "gt": [
+            12.491996765136719,
+            517.35400390625
+          ],
+          "ours": [
+            1.7883377075195312,
+            578.48388671875
+          ],
+          "mfld": [
+            42.63265609741211,
+            599.21875
+          ]
+        },
+        {
+          "name": "anal_base_ant",
+          "label": "Anal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            534.3270263671875,
+            703.551025390625
+          ],
+          "ours": [
+            536.1806030273438,
+            706.625244140625
+          ],
+          "mfld": [
+            539.4861450195312,
+            712.1548461914062
+          ]
+        },
+        {
+          "name": "anal_base_post",
+          "label": "Anal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            262.6650390625,
+            658.93701171875
+          ],
+          "ours": [
+            285.84381103515625,
+            662.7351684570312
+          ],
+          "mfld": [
+            312.0799560546875,
+            658.9022216796875
+          ]
+        },
+        {
+          "name": "anal_tip",
+          "label": "Anal Fin Tip",
+          "visible": true,
+          "gt": [
+            331.88800048828125,
+            898.7630615234375
+          ],
+          "ours": [
+            322.0992126464844,
+            903.5741577148438
+          ],
+          "mfld": [
+            410.46478271484375,
+            903.9608764648438
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "181",
+      "file_name": "662256713_1409409067866369_3639802988075968864_n_jpg.rf.HXapaZfGuPKh0J5YXASk.jpg",
+      "width": 1152,
+      "height": 2048,
+      "body_length_px": 569.592529296875,
+      "ours_mean_px": 24.93198585510254,
+      "mfld_mean_px": 59.81874507499136,
+      "keypoints": [
+        {
+          "name": "snout_tip",
+          "label": "Snout Tip",
+          "visible": true,
+          "gt": [
+            954.7300415039062,
+            730.4759521484375
+          ],
+          "ours": [
+            944.8194580078125,
+            738.971923828125
+          ],
+          "mfld": [
+            908.767333984375,
+            747.8743896484375
+          ]
+        },
+        {
+          "name": "eye_center",
+          "label": "Eye Center",
+          "visible": true,
+          "gt": [
+            917.2110595703125,
+            759.6500244140625
+          ],
+          "ours": [
+            911.0639038085938,
+            761.985595703125
+          ],
+          "mfld": [
+            883.5108642578125,
+            767.9912109375
+          ]
+        },
+        {
+          "name": "dorsal_base_ant",
+          "label": "Dorsal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            583.7150268554688,
+            738.81103515625
+          ],
+          "ours": [
+            585.3502807617188,
+            741.298828125
+          ],
+          "mfld": [
+            589.6533813476562,
+            727.9639282226562
+          ]
+        },
+        {
+          "name": "dorsal_base_post",
+          "label": "Dorsal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            481.5810241699219,
+            805.4949951171875
+          ],
+          "ours": [
+            478.9369201660156,
+            808.88232421875
+          ],
+          "mfld": [
+            471.0111083984375,
+            812.5645751953125
+          ]
+        },
+        {
+          "name": "dorsal_tip",
+          "label": "Dorsal Fin Tip",
+          "visible": true,
+          "gt": [
+            311.28302001953125,
+            528.2520141601562
+          ],
+          "ours": [
+            398.9571838378906,
+            531.8299560546875
+          ],
+          "mfld": [
+            345.75164794921875,
+            531.0970458984375
+          ]
+        },
+        {
+          "name": "peduncle_top",
+          "label": "Caudal Peduncle Top",
+          "visible": true,
+          "gt": [
+            385.1159973144531,
+            836.0180053710938
+          ],
+          "ours": [
+            408.39642333984375,
+            828.507568359375
+          ],
+          "mfld": [
+            392.2801208496094,
+            812.752685546875
+          ]
+        },
+        {
+          "name": "peduncle_bottom",
+          "label": "Caudal Peduncle Bottom",
+          "visible": true,
+          "gt": [
+            437.592041015625,
+            966.5659790039062
+          ],
+          "ours": [
+            438.7468566894531,
+            962.5108642578125
+          ],
+          "mfld": [
+            424.1899108886719,
+            978.0115356445312
+          ]
+        },
+        {
+          "name": "caudal_tip_upper",
+          "label": "Caudal Fin Tip (Upper)",
+          "visible": true,
+          "gt": [
+            383.74700927734375,
+            568.56103515625
+          ],
+          "ours": [
+            329.77764892578125,
+            548.174072265625
+          ],
+          "mfld": [
+            306.129638671875,
+            619.5386352539062
+          ]
+        },
+        {
+          "name": "caudal_tip_lower",
+          "label": "Caudal Fin Tip (Lower)",
+          "visible": true,
+          "gt": [
+            503.1020202636719,
+            1211.7779541015625
+          ],
+          "ours": [
+            511.4776916503906,
+            1208.3270263671875
+          ],
+          "mfld": [
+            404.6429748535156,
+            1227.317138671875
+          ]
+        },
+        {
+          "name": "caudal_center",
+          "label": "Caudal Fin Center",
+          "visible": true,
+          "gt": [
+            17.968000411987305,
+            945.8900146484375
+          ],
+          "ours": [
+            37.00687026977539,
+            992.9367065429688
+          ],
+          "mfld": [
+            36.408843994140625,
+            869.779541015625
+          ]
+        },
+        {
+          "name": "anal_base_ant",
+          "label": "Anal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            770.5910034179688,
+            900.155029296875
+          ],
+          "ours": [
+            777.603271484375,
+            906.3538208007812
+          ],
+          "mfld": [
+            743.5894165039062,
+            980.683837890625
+          ]
+        },
+        {
+          "name": "anal_base_post",
+          "label": "Anal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            447.4730224609375,
+            961.0140380859375
+          ],
+          "ours": [
+            445.0393981933594,
+            970.2734985351562
+          ],
+          "mfld": [
+            428.40625,
+            991.742431640625
+          ]
+        },
+        {
+          "name": "anal_tip",
+          "label": "Anal Fin Tip",
+          "visible": true,
+          "gt": [
+            719.9080200195312,
+            1145.6240234375
+          ],
+          "ours": [
+            679.5825805664062,
+            1164.083984375
+          ],
+          "mfld": [
+            671.3548583984375,
+            1339.8424072265625
+          ]
+        }
+      ]
+    },
+    {
+      "image_id": "1177",
+      "file_name": "fix_Screenshot 2026-09-15 124627_png_jpg.rf.XcMDMFy562U8ldEIpvGI.jpg",
+      "width": 408,
+      "height": 422,
+      "body_length_px": 243.50241088867188,
+      "ours_mean_px": 3.6301088333129883,
+      "mfld_mean_px": 15.344125102562819,
+      "keypoints": [
+        {
+          "name": "snout_tip",
+          "label": "Snout Tip",
+          "visible": true,
+          "gt": [
+            401.1759948730469,
+            229.41200256347656
+          ],
+          "ours": [
+            402.08233642578125,
+            229.54928588867188
+          ],
+          "mfld": [
+            396.00518798828125,
+            227.95498657226562
+          ]
+        },
+        {
+          "name": "eye_center",
+          "label": "Eye Center",
+          "visible": true,
+          "gt": [
+            374.7060241699219,
+            224.11801147460938
+          ],
+          "ours": [
+            376.0789794921875,
+            223.39523315429688
+          ],
+          "mfld": [
+            377.6627197265625,
+            225.2465057373047
+          ]
+        },
+        {
+          "name": "dorsal_base_ant",
+          "label": "Dorsal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            259.4120178222656,
+            141.76499938964844
+          ],
+          "ours": [
+            258.8672790527344,
+            140.8476104736328
+          ],
+          "mfld": [
+            259.10833740234375,
+            140.55746459960938
+          ]
+        },
+        {
+          "name": "dorsal_base_post",
+          "label": "Dorsal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            208.822998046875,
+            141.177001953125
+          ],
+          "ours": [
+            209.03208923339844,
+            139.40199279785156
+          ],
+          "mfld": [
+            201.36224365234375,
+            138.7454071044922
+          ]
+        },
+        {
+          "name": "dorsal_tip",
+          "label": "Dorsal Fin Tip",
+          "visible": true,
+          "gt": [
+            200.91400146484375,
+            21.99700164794922
+          ],
+          "ours": [
+            202.65582275390625,
+            23.576919555664062
+          ],
+          "mfld": [
+            173.63497924804688,
+            23.67279815673828
+          ]
+        },
+        {
+          "name": "peduncle_top",
+          "label": "Caudal Peduncle Top",
+          "visible": true,
+          "gt": [
+            170.62100219726562,
+            130.45700073242188
+          ],
+          "ours": [
+            170.81422424316406,
+            131.3770294189453
+          ],
+          "mfld": [
+            167.54840087890625,
+            131.7567901611328
+          ]
+        },
+        {
+          "name": "peduncle_bottom",
+          "label": "Caudal Peduncle Bottom",
+          "visible": true,
+          "gt": [
+            166.00001525878906,
+            186.0
+          ],
+          "ours": [
+            165.58326721191406,
+            186.26034545898438
+          ],
+          "mfld": [
+            162.3251953125,
+            186.7201690673828
+          ]
+        },
+        {
+          "name": "caudal_tip_upper",
+          "label": "Caudal Fin Tip (Upper)",
+          "visible": true,
+          "gt": [
+            117.71400451660156,
+            20.19700050354004
+          ],
+          "ours": [
+            113.82245635986328,
+            20.094751358032227
+          ],
+          "mfld": [
+            151.15170288085938,
+            41.60634231567383
+          ]
+        },
+        {
+          "name": "caudal_tip_lower",
+          "label": "Caudal Fin Tip (Lower)",
+          "visible": true,
+          "gt": [
+            87.19100189208984,
+            289.1960144042969
+          ],
+          "ours": [
+            88.38265991210938,
+            289.81085205078125
+          ],
+          "mfld": [
+            110.88751220703125,
+            294.8195495605469
+          ]
+        },
+        {
+          "name": "caudal_center",
+          "label": "Caudal Fin Center",
+          "visible": true,
+          "gt": [
+            10.538000106811523,
+            129.0850067138672
+          ],
+          "ours": [
+            8.818479537963867,
+            154.9528350830078
+          ],
+          "mfld": [
+            16.95203399658203,
+            196.7786102294922
+          ]
+        },
+        {
+          "name": "anal_base_ant",
+          "label": "Anal Fin Base (Anterior)",
+          "visible": true,
+          "gt": [
+            285.94500732421875,
+            238.2270050048828
+          ],
+          "ours": [
+            289.20196533203125,
+            237.12451171875
+          ],
+          "mfld": [
+            289.1412048339844,
+            238.9794921875
+          ]
+        },
+        {
+          "name": "anal_base_post",
+          "label": "Anal Fin Base (Posterior)",
+          "visible": true,
+          "gt": [
+            164.7030029296875,
+            187.01499938964844
+          ],
+          "ours": [
+            165.24627685546875,
+            188.02871704101562
+          ],
+          "mfld": [
+            163.51144409179688,
+            189.6985626220703
+          ]
+        },
+        {
+          "name": "anal_tip",
+          "label": "Anal Fin Tip",
+          "visible": true,
+          "gt": [
+            160.82699584960938,
+            347.5320129394531
+          ],
+          "ours": [
+            162.47572326660156,
+            349.1903991699219
+          ],
+          "mfld": [
+            169.94007873535156,
+            346.6304626464844
           ]
         }
       ]
     }
   ],
-  "examples_note": "8 test images drawn at random (fixed seeds), not hand-picked. Green = human label, blue = BettaTool, orange = MFLD-Net.",
+  "examples_note": "8 test images drawn at random (fixed seed 42), not hand-picked. Green = human label, blue = BettaTool, orange = MFLD-Net.",
   "caveats": [
-    "MFLD-Net is far smaller and faster; the accuracy gap partly reflects model size and ImageNet pretraining.",
-    "The live overlay in the app feeds both models the whole photo (the app has no fish detector), which is harder than the benchmark input.",
+    "MFLD-Net is far smaller and faster and takes the whole uncropped 224x224 image per its paper; the accuracy gap reflects model capacity, ImageNet pretraining, and fish-box cropping.",
+    "On live uploads, BettaTool uses automatic YOLO fish cropping while MFLD-Net sees the whole uploaded photo.",
     "A single uploaded photo has no ground truth, so differences on one image show disagreement, not which model is right."
   ]
 }

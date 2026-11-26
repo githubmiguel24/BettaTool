@@ -13,10 +13,11 @@ from fastapi.responses import FileResponse
 
 from app.api.schemas.compare import ComparedKeypoint, ComparisonResponse, CompareSummary, ModelInfo
 from app.core.config import settings
+from app.perception.detector import load_fish_detector
 from app.perception.keypoints import KEYPOINT_GROUPS, KEYPOINT_SHORT_CODES, Keypoint
 from app.perception.loader import require_trained_bundle
 from app.perception.mfld import load_mfld_bundle, predict_keypoints
-from app.perception.preprocess import decode_image, preprocess_image
+from app.perception.preprocess import decode_image, preprocess_cropped_image, preprocess_image
 from app.pipeline import AssessmentPipeline
 from app.reports.labels import KEYPOINT_LABELS
 
@@ -73,9 +74,15 @@ async def compare_models(file: UploadFile = File(...)) -> ComparisonResponse:
     if mfld is None:
         raise HTTPException(status_code=503, detail=f"MFLD-Net checkpoint not found at '{settings.mfld_checkpoint_path}'. Set MFLD_CHECKPOINT_PATH to enable the comparison.")
 
-    tensor, to_crop = preprocess_image(image)
+    if settings.detector_enabled:
+        det = load_fish_detector().detect_crop(image)
+        tensor, to_crop = preprocess_cropped_image(image, det.crop_xyxy)
+    else:
+        tensor, to_crop = preprocess_image(image)
     try:
-        out = AssessmentPipeline(bundle.model, device=bundle.device).analyze_detailed(tensor, to_original=to_crop.inverse())
+        out = AssessmentPipeline(bundle.model, device=bundle.device, use_flip_tta=settings.use_flip_tta).analyze_detailed(
+            tensor, to_original=to_crop.inverse()
+        )
         mfld_pts = predict_keypoints(mfld, image)
     except Exception as exc:  # noqa: BLE001
         logger.exception("Comparison failed on upload %s", file.filename)
@@ -84,9 +91,12 @@ async def compare_models(file: UploadFile = File(...)) -> ComparisonResponse:
     items, body, summary = compare_keypoints(np.asarray(out.keypoints, dtype=float), np.asarray(mfld_pts, dtype=float))
     h, w = image.shape[:2]
     ours_params = sum(p.numel() for p in bundle.model.parameters()) / 1e6
+    ours_note = (
+        "YOLO auto-cropped to 384 px + Flip TTA" if settings.detector_enabled else "whole photo letterboxed to 384 px"
+    )
     return ComparisonResponse(
         image_width=int(w), image_height=int(h), body_length_px=body, keypoints=items, summary=summary,
-        ours=ModelInfo(name="HRNet-W32 (this system)", params_millions=ours_params, note="whole photo letterboxed to 384 px; trained on fish-box crops"),
+        ours=ModelInfo(name="HRNet-W32 v4 (this system)", params_millions=ours_params, note=ours_note),
         mfld=ModelInfo(name="MFLD-Net", params_millions=mfld.params_millions, note=mfld.train_fraction_note),
         notes=[
             "No ground truth exists for an uploaded photo: these are two models' answers, so a difference shows disagreement, not which one is right.",

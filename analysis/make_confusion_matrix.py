@@ -247,7 +247,7 @@ def run_mode(p: Predictions, mode: str, scales: dict[str, float], out_dir: Path,
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--predictions", default="training/runs/v3_run/eval_test/predictions.npz",
+    ap.add_argument("--predictions", default="training/runs/v4_run/eval_test/predictions.npz",
                      help="predictions.npz for the TEST split (pred_mu, pred_cov, gt, vis_mask, image_ids)")
     ap.add_argument("--calibration", default="training/configs/hrnet_w32.yaml",
                      help="config holding the measurement_factor block (per-criterion tsi_scale), fitted on VAL only (used in --recal mode)")

@@ -21,8 +21,8 @@ COVARIANCE_EPS = 1e-3
 HEATMAP_STRIDE = 4  
 
 
-def build_backbone(source: str = "auto") -> tuple[nn.Module, int]:
-    # bulds the hrNet w32 backbon. tries timm first then fals back to custom
+def build_backbone(source: str = "auto", backbone_name: str = "hrnet_w32") -> tuple[nn.Module, int]:
+    # bulds the hrNet backbon. tries timm first then fals back to custom
     if source not in {"auto", "timm", "custom"}:
         raise ValueError(f"Unknown backbone_source: {source!r}")
 
@@ -30,7 +30,7 @@ def build_backbone(source: str = "auto") -> tuple[nn.Module, int]:
         try:
             import timm  # noqa: PLC0415
         except ImportError:
-            if source == "timm":
+            if source == "timm" or backbone_name != "hrnet_w32":
                 raise
             warnings.warn(
                 "timm not instaled. falling back to custom hrnet without pretraining. "
@@ -39,7 +39,7 @@ def build_backbone(source: str = "auto") -> tuple[nn.Module, int]:
             )
         else:
             backbone = timm.create_model(
-                "hrnet_w32",
+                backbone_name,
                 pretrained=True,
                 features_only=True,
                 feature_location="",
@@ -49,14 +49,14 @@ def build_backbone(source: str = "auto") -> tuple[nn.Module, int]:
             reductions = backbone.feature_info.reduction()
             if reductions[0] != HEATMAP_STRIDE:
                 raise RuntimeError(
-                    f"timm hrnet_w32 returned a highest-resolution feature map at stride "
+                    f"timm {backbone_name} returned a highest-resolution feature map at stride "
                     f"{reductions[0]}, but this model requires stride {HEATMAP_STRIDE} "
                     f"(strides returned: {reductions}). Refusing to build a backbone whose "
                     "output resolution silently disagrees with the heatmap targets."
                 )
 
             out_channels = sum(backbone.feature_info.channels())
-            if out_channels != HRNetW32Backbone.out_channels:
+            if backbone_name == "hrnet_w32" and out_channels != HRNetW32Backbone.out_channels:
                 warnings.warn(
                     f"timm hrnet_w32 fused to {out_channels} channels but the self-contained "
                     f"backbone defines {HRNetW32Backbone.out_channels}. The heads size themselves "
@@ -66,6 +66,8 @@ def build_backbone(source: str = "auto") -> tuple[nn.Module, int]:
                 )
             return _TimmFeatureWrapper(backbone), out_channels
 
+    if backbone_name != "hrnet_w32":
+        raise ValueError(f"Custom fallback backbone only supports 'hrnet_w32', got {backbone_name!r}")
     backbone = HRNetW32Backbone()
     return backbone, backbone.out_channels
 
@@ -88,10 +90,18 @@ class _TimmFeatureWrapper(nn.Module):
 
 
 class HeatmapMeanHead(nn.Module):
-    # 1x1 conv to get spatial softMax normalized heatmaps
-    def __init__(self, in_ch: int, num_keypoints: int) -> None:
+    # 1x1 conv (or optional 3x3 refine + 1x1 conv) to get spatial softMax normalized heatmaps
+    def __init__(self, in_ch: int, num_keypoints: int, refine_conv: bool = False) -> None:
         super().__init__()
-        self.conv = nn.Conv2d(in_ch, num_keypoints, kernel_size=1)
+        if refine_conv:
+            self.conv = nn.Sequential(
+                nn.Conv2d(in_ch, 256, kernel_size=3, padding=1, bias=False),
+                nn.BatchNorm2d(256),
+                nn.ReLU(inplace=True),
+                nn.Conv2d(256, num_keypoints, kernel_size=1),
+            )
+        else:
+            self.conv = nn.Conv2d(in_ch, num_keypoints, kernel_size=1)
 
     def forward(self, features: torch.Tensor) -> torch.Tensor:
         raw = self.conv(features)
@@ -100,33 +110,48 @@ class HeatmapMeanHead(nn.Module):
 
 
 class CovarianceHead(nn.Module):
-    # predicts 2x2 covarianc per keypoint using global and local featurs
-    def __init__(self, in_ch: int, num_keypoints: int, hidden_ch: int = 128) -> None:
+    # predicts 2x2 covarianc per keypoint using global and local featurs (plus optional keypoint identity embedding)
+    def __init__(
+        self,
+        in_ch: int,
+        num_keypoints: int,
+        hidden_ch: int = 128,
+        keypoint_embedding_dim: int = 0,
+    ) -> None:
         super().__init__()
         self.num_keypoints = num_keypoints
+        self.keypoint_embedding_dim = int(keypoint_embedding_dim)
         self.global_pool = nn.AdaptiveAvgPool2d(1)
-        # global and locl feats combined
+        if self.keypoint_embedding_dim > 0:
+            self.kp_embed = nn.Embedding(num_keypoints, self.keypoint_embedding_dim)
+        else:
+            self.kp_embed = None
+        # global and locl feats combined (+ optional keypoint identity embedding)
         self.mlp = nn.Sequential(
-            nn.Linear(in_ch * 2, hidden_ch),
+            nn.Linear(in_ch * 2 + self.keypoint_embedding_dim, hidden_ch),
             nn.ReLU(inplace=True),
-            nn.Linear(hidden_ch, 3), 
+            nn.Linear(hidden_ch, 3),
         )
 
     def forward(self, features: torch.Tensor, mu_heatmap_space: torch.Tensor) -> torch.Tensor:
         b, c, h, w = features.shape
         k = mu_heatmap_space.shape[1]
 
-        global_feat = self.global_pool(features).view(b, 1, c).expand(b, k, c) 
+        global_feat = self.global_pool(features).view(b, 1, c).expand(b, k, c)
 
         # sample feat map at mean
         norm_x = (mu_heatmap_space[..., 0] / max(w - 1, 1)) * 2 - 1
         norm_y = (mu_heatmap_space[..., 1] / max(h - 1, 1)) * 2 - 1
-        grid = torch.stack([norm_x, norm_y], dim=-1).unsqueeze(2) 
+        grid = torch.stack([norm_x, norm_y], dim=-1).unsqueeze(2)
         sampled = F.grid_sample(features, grid, align_corners=True, mode="bilinear", padding_mode="border")
-        local_feat = sampled.squeeze(-1).permute(0, 2, 1) 
+        local_feat = sampled.squeeze(-1).permute(0, 2, 1)
 
-        combined = torch.cat([global_feat, local_feat], dim=-1) 
-        params = self.mlp(combined) 
+        parts = [global_feat, local_feat]
+        if self.kp_embed is not None:
+            kp_ids = torch.arange(k, device=features.device)
+            parts.append(self.kp_embed(kp_ids).unsqueeze(0).expand(b, -1, -1))
+        combined = torch.cat(parts, dim=-1)
+        params = self.mlp(combined)
 
         sigma_x = self._clamped_sigma(params[..., 0])
         sigma_y = self._clamped_sigma(params[..., 1])
@@ -154,14 +179,26 @@ class HRNetKeypointDetector(nn.Module):
         num_keypoints: int = NUM_KEYPOINTS,
         backbone_source: str = "auto",
         detach_mu_for_covariance: bool = True,
+        detach_features_for_covariance: bool = False,
+        keypoint_embedding_dim: int = 0,
+        backbone_name: str = "hrnet_w32",
+        refine_heatmap_head: bool = False,
     ) -> None:
         super().__init__()
         self.num_keypoints = num_keypoints
         self.detach_mu_for_covariance = detach_mu_for_covariance
+        self.detach_features_for_covariance = detach_features_for_covariance
+        self.keypoint_embedding_dim = keypoint_embedding_dim
+        self.backbone_name = backbone_name
+        self.refine_heatmap_head = refine_heatmap_head
 
-        self.backbone, feat_ch = build_backbone(backbone_source)
-        self.heatmap_head = HeatmapMeanHead(feat_ch, num_keypoints)
-        self.covariance_head = CovarianceHead(feat_ch, num_keypoints)
+        self.backbone, feat_ch = build_backbone(backbone_source, backbone_name=backbone_name)
+        self.heatmap_head = HeatmapMeanHead(feat_ch, num_keypoints, refine_conv=refine_heatmap_head)
+        self.covariance_head = CovarianceHead(
+            feat_ch,
+            num_keypoints,
+            keypoint_embedding_dim=keypoint_embedding_dim,
+        )
 
     def forward(self, image: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         features = self.backbone(image)
@@ -169,8 +206,9 @@ class HRNetKeypointDetector(nn.Module):
 
         mu_heatmap_space = soft_argmax(heatmaps)
         mu_for_cov = mu_heatmap_space.detach() if self.detach_mu_for_covariance else mu_heatmap_space
+        feat_for_cov = features.detach() if self.detach_features_for_covariance else features
 
-        covariances = self.covariance_head(features, mu_for_cov)
+        covariances = self.covariance_head(feat_for_cov, mu_for_cov)
 
         return heatmaps, covariances
 

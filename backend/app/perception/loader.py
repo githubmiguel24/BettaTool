@@ -61,24 +61,36 @@ def load_model_bundle(force_reload: bool = False) -> ModelBundle:
             return _BUNDLE
 
         device = _resolve_device(settings.device)
-        model = HRNetKeypointDetector()
-
         ckpt_path = Path(settings.model_checkpoint_path)
         trained = False
         epoch: int | None = None
         val_metric: float | None = None
 
         if ckpt_path.is_file():
-            state = torch.load(ckpt_path, map_location=device)
+            state = torch.load(ckpt_path, map_location=device, weights_only=False)
             # handle both full training dicts and raw state dicts just in case
-            state_dict = state.get("model", state) if isinstance(state, dict) else state
+            if isinstance(state, dict):
+                state_dict = state.get("model", state)
+                model = HRNetKeypointDetector(
+                    backbone_name=str(state.get("backbone_name", "hrnet_w32")),
+                    refine_heatmap_head=bool(state.get("refine_heatmap_head", False)),
+                    keypoint_embedding_dim=int(state.get("keypoint_embedding_dim", 0)),
+                    detach_features_for_covariance=bool(state.get("detach_features_for_covariance", False)),
+                )
+                epoch = state.get("epoch")
+                val_metric = (
+                    state.get("best_val_metric")
+                    or state.get("val_metric")
+                    or state.get("val_gaussian_nll")
+                )
+            else:
+                state_dict = state
+                model = HRNetKeypointDetector()
             model.load_state_dict(state_dict)
             trained = True
-            if isinstance(state, dict):
-                epoch = state.get("epoch")
-                val_metric = state.get("best_val_metric") or state.get("val_metric")
             logger.info("Loaded trained checkpoint from %s (epoch=%s)", ckpt_path, epoch)
         else:
+            model = HRNetKeypointDetector()
             logger.warning(
                 "No checkpoint at %s - serving RANDOMLY INITIALIZED weights. "
                 "Predictions are not meaningful.",

@@ -41,12 +41,15 @@ def load_mfld(split):
     """The dump's columns are in OUR keypoint order. Its `keypoint_names` list has caudal_peduncle_top / dorsal_fin_tip
     (columns 4 and 5) labelled the other way round, but matching every column to the ground truth shows the identity
     order (column 4 = dorsal tip, error ~65 px; column 5 = peduncle top, ~18 px), so no re-ordering is applied."""
-    d = np.load(ROOT / "mfld-net" / f"predictions_{split}.npz", allow_pickle=True)
+    path = ROOT / "backend" / "data" / "mfld_predictions" / f"predictions_{split}.npz"
+    if not path.is_file():
+        path = ROOT / "mfld-net" / f"predictions_{split}.npz"
+    d = np.load(path, allow_pickle=True)
     return [str(i) for i in d["image_ids"]], d["pred_mu"].astype(float), d["pred_conf"]
 
 
 def load_ours(split):
-    v = np.load(ROOT / "backend" / "training" / "runs" / "v3_run" / f"eval_{split}" / "predictions.npz")
+    v = np.load(ROOT / "backend" / "training" / "runs" / "v4_run" / f"eval_{split}" / "predictions.npz")
     return [str(i) for i in v["image_ids"]], v
 
 
@@ -64,7 +67,7 @@ def main() -> None:
         em, eo = np.linalg.norm(mpred - gt, axis=-1), np.linalg.norm(opred - gt, axis=-1)
         n = len(gt)
         print(f"\n{'=' * 18} {split.upper()}  ({n} images, identical for both models, original px) {'=' * 18}")
-        print(f"{'':<32}{'MFLD retrained':>16}{'ours v3':>10}{'MFLD/ours':>11}   95% paired bootstrap CI of (ours - MFLD)")
+        print(f"{'':<32}{'MFLD retrained':>16}{'ours v4':>10}{'MFLD/ours':>11}   95% paired bootstrap CI of (ours - MFLD)")
         for name, cols in [("mean error, all keypoints", list(range(13))), ("mean error, fin tips + centre", TIPS), ("mean error, body keypoints", BODY)]:
             a, b = per_image(em, vis, cols), per_image(eo, vis, cols)
             ok = ~np.isnan(a) & ~np.isnan(b)

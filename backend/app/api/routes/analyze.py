@@ -11,9 +11,10 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from app.api.schemas.keypoint import KeypointPrediction
 from app.api.schemas.report import AssessmentReport
 from app.core.db import save_report
+from app.perception.detector import load_fish_detector
 from app.perception.keypoints import KEYPOINT_GROUPS, KEYPOINT_SHORT_CODES
 from app.perception.loader import require_trained_bundle
-from app.perception.preprocess import decode_image, preprocess_image
+from app.perception.preprocess import decode_image, preprocess_cropped_image, preprocess_image
 from app.core.config import settings
 from app.pipeline import AssessmentPipeline
 from app.reports.builder import build_report
@@ -50,10 +51,15 @@ async def analyze_image(file: UploadFile = File(...)) -> AssessmentReport:
     bundle = require_trained_bundle()  # no trained model -> 503, no results
 
     orig_h, orig_w = image.shape[:2]
-    tensor, to_crop = preprocess_image(image)
+    if settings.detector_enabled:
+        detector = load_fish_detector()
+        det = detector.detect_crop(image)
+        tensor, to_crop = preprocess_cropped_image(image, det.crop_xyxy)
+    else:
+        tensor, to_crop = preprocess_image(image)
     to_original = to_crop.inverse()
 
-    pipeline = AssessmentPipeline(bundle.model, device=bundle.device)
+    pipeline = AssessmentPipeline(bundle.model, device=bundle.device, use_flip_tta=settings.use_flip_tta)
 
     try:
         # Pass the pil_image into the raw_image parameter

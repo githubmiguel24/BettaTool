@@ -5,13 +5,17 @@ frontend/.vite/
 
 # Training artifacts — never commit checkpoints or run logs, they're large
 backend/training/runs/*
-!backend/training/runs/v3_run/
-backend/training/runs/v3_run/*
-!backend/training/runs/v3_run/eval_test/
-backend/training/runs/v3_run/eval_test/*
-# needed by analysis/make_confusion_matrix*.py (ours + ground truth on the test split)
-!backend/training/runs/v3_run/eval_test/predictions.npz
+!backend/training/runs/v4_run/
+backend/training/runs/v4_run/*
+!backend/training/runs/v4_run/eval_test/
+!backend/training/runs/v4_run/eval_val/
+backend/training/runs/v4_run/eval_test/*
+backend/training/runs/v4_run/eval_val/*
+# needed by analysis/make_confusion_matrix*.py, training/mfld_full_comparison.py, and training/export_mfld_benchmark.py
+!backend/training/runs/v4_run/eval_test/predictions.npz
+!backend/training/runs/v4_run/eval_val/predictions.npz
 backend/data/raw_dummy/
+mfld-net/
 
 # OS / editor junk
 .DS_Store
@@ -22,6 +26,8 @@ Thumbs.db
 # Virtual Environments
 venv/
 .venv/
+.cache/huggingface/
+.cache/matplotlib/
 ENV/
 env/
 

@@ -1,50 +1,65 @@
-# config for training hrnet with noisy labels and teacher distillation on fish fins
+# Canonical training and inference configuration for diagram-compliant HRNet-W32 v4
 
-experiment_name: hrnet_w32_noisy_labels
+experiment_name: hrnet_w32_v4
+
+model:
+  backbone: hrnet_w32
+  refine_heatmap_head: true
+  keypoint_embedding_dim: 32
+  detach_mu_for_covariance_stage1: true
+  detach_mu_for_covariance_stage2: true
+  detach_features_for_covariance: true
+
+augmentation:
+  train:
+    coarse_dropout_p: 0.0
+    scale_range: [0.82, 1.18]
+    translate_frac: 0.07
 
 loss:
-  # target shape matters here since heatmp loss is KL vs sum-normalized target
+  heatmap_target_sigma_px: 1.5
   lambda_heatmap: 1.0
-  # detaching mu so nLL only trains sigma and doesnt pull toward bad labels
+  lambda_mu_l1: 0.1
+  fin_loss_weight: 1.5
   nll_detach_mu: true
-  # stretching targets across the fin ray since error is mostly perpendicular
+  nll_ramp_epochs: 0
+  beta_nll: 0.5
   heatmap_target_anisotropy:
-    enabled: true
-    across_scale: 2.0          # sigma across is double the normal px scale
-    keypoints: [dorsal_tip, caudal_tip_upper, caudal_tip_lower, caudal_center, anal_tip]
+    enabled: false
 
-
-# handling messy human anotations
 noisy_labels:
   fin_keypoints: [dorsal_tip, caudal_tip_upper, caudal_tip_lower, caudal_center, anal_tip]
-  ambiguous_weight: 0.5        # flagged keypoints only count half for loss
-  distill_alpha_ambiguous: 0.5 # how much we trust the EMA teacher for fuzzy labels
-  distill_alpha_fin: 0.25      # teacher weight on all fins capped at 1 total
-  distill_start_epoch: 15      # wait for EMA to actually get good before using it
-  trim_fraction: 0.10          # drop the worst 10 percent of predictions
-  trim_start_epoch: 15         # start trimming bad preds from this epoch
-
+  ambiguous_weight: 1.0
+  distill_alpha_ambiguous: 0.0
+  distill_alpha_fin: 0.0
+  trim_fraction: 0.0
 
 training:
-  stage2_epochs: 80            # max since the training never reaches 80 and beause of the patience part
+  stage1_epochs: 50
+  stage2_epochs: 20
+  optimizer:
+    lr_backbone: 1.5e-4
+    lr_heads: 1.0e-3
+    weight_decay: 2.0e-4
+    stage2_lr_backbone: 1.0e-5
+    stage2_lr_heatmap_head: 5.0e-5
+    stage2_lr_covariance_head: 1.0e-3
   ema:
     enabled: true
-    decay: 0.998               # 500 step horizon so about the last 7 epochs
+    decay: 0.998
   early_stopping:
-    metric: val_nll            # radial error picks epoch 0 which is dead wrong
+    metric: val_nll
   checkpoint:
     save_every_epoch: true
-    keep: [best, best_nll, best_tip, last]   # keeping tracking of best metrics and lowest fin error
+    keep: [best, best_nll, last]
 
 logging:
   log_val_calibration: true
 
-
-
-# scale factors for each measurement
+# scale factors for each measurement (calibrated on validation for diagram-compliant HRNet-W32 v4 + Flip TTA on clean 247/247 split)
 measurement_factor:
-  caudal-spread-angle: {scale: 2.382401, tsi_scale: 2.382401}
-  dorsal-body-ratio: {scale: 1.820048, tsi_scale: 1.820048}
-  anal-body-ratio: {scale: 1.470516, tsi_scale: 1.470516}
-  caudal-body-ratio: {scale: 1.342412, tsi_scale: 1.342412}
-  anal-length-width-ratio: {scale: 1.567879, tsi_scale: 1.567879}
+  caudal-spread-angle: {scale: 5.128641, tsi_scale: 5.128641}
+  dorsal-body-ratio: {scale: 4.066100, tsi_scale: 4.066100}
+  anal-body-ratio: {scale: 3.001922, tsi_scale: 3.001922}
+  caudal-body-ratio: {scale: 1.938232, tsi_scale: 1.938232}
+  anal-length-width-ratio: {scale: 2.444115, tsi_scale: 2.444115}

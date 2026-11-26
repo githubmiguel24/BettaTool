@@ -7,6 +7,7 @@ from functools import lru_cache
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 from app.perception.geometry import AffineTransform
 from app.analytical.main_analytical import (
@@ -49,6 +50,20 @@ class PipelineOutput:
     covariances: np.ndarray  # (K, 2, 2)
 
 
+def _align_flipped_heatmap(hm_flip: torch.Tensor, shift_hm_px: float = 0.75) -> torch.Tensor:
+    """Flip 2D heatmap horizontally and align by +0.75 heatmap px (matching 383 - 4*x crop symmetry)."""
+    hm_back = torch.flip(hm_flip, dims=[-1])
+    b, _, h, w = hm_back.shape
+    xs = torch.arange(w, device=hm_back.device, dtype=hm_back.dtype) - shift_hm_px
+    ys = torch.arange(h, device=hm_back.device, dtype=hm_back.dtype)
+    norm_x = (xs / (w - 1)) * 2.0 - 1.0
+    norm_y = (ys / (h - 1)) * 2.0 - 1.0
+    grid_y, grid_x = torch.meshgrid(norm_y, norm_x, indexing="ij")
+    grid = torch.stack([grid_x, grid_y], dim=-1).unsqueeze(0).expand(b, -1, -1, -1)
+    shifted = F.grid_sample(hm_back, grid, mode="bilinear", padding_mode="zeros", align_corners=True)
+    return shifted / shifted.sum(dim=(-1, -2), keepdim=True).clamp_min(1e-12)
+
+
 class AssessmentPipeline:
     # sets up model on device and loads the per-criterion uncertainty scales
     def __init__(
@@ -57,9 +72,11 @@ class AssessmentPipeline:
         device: str = "cpu",
         uncertainty_scales: dict[str, float] | None = None,
         tsi_scales: dict[str, float] | None = None,
+        use_flip_tta: bool = True,
     ) -> None:
         self.model = model.to(device).eval()
         self.device = device
+        self.use_flip_tta = use_flip_tta
         # per-criterion post-hoc U scale; None -> read the measurement_factor block of the config, {} -> all 1.0
         self.uncertainty_scales = load_uncertainty_scales() if uncertainty_scales is None else uncertainty_scales
         # per-criterion scale on sigma_hat for the TSI gate, fitted on val, same measurement_factor block
@@ -101,9 +118,20 @@ class AssessmentPipeline:
         # runs the image tensor through detection, uncertainty math, and threshold checks
         image_on_device = image_tensor.to(self.device)
         heatmaps, covariances = self.model(image_on_device)
+        if self.use_flip_tta:
+            hm_flip, cov_flip = self.model(torch.flip(image_on_device, dims=[-1]))
+            hm_flip_algn = _align_flipped_heatmap(hm_flip, shift_hm_px=0.75)
+            hm_geom = torch.sqrt((heatmaps * hm_flip_algn).clamp_min(1e-24))
+            heatmaps = hm_geom / hm_geom.sum(dim=(-1, -2), keepdim=True).clamp_min(1e-12)
+            cov_flip_np = cov_flip[0].cpu().numpy()
+            cov_flip_np[..., 0, 1] = -cov_flip_np[..., 0, 1]
+            cov_flip_np[..., 1, 0] = -cov_flip_np[..., 1, 0]
+            per_keypoint_covariances = 0.5 * (covariances[0].cpu().numpy() + cov_flip_np)
+        else:
+            per_keypoint_covariances = covariances[0].cpu().numpy()
+
         mu_crop_space = HRNetKeypointDetector.mu_to_crop_space(soft_argmax(heatmaps))
         means = mu_crop_space[0].cpu().numpy()
-        per_keypoint_covariances = covariances[0].cpu().numpy()
 
         # map coordinates and covariances back to Orignal image space before running gum math
         if to_original is not None:

@@ -55,3 +55,24 @@ def preprocess_image(
     arr = (arr - np.array(mean, dtype=np.float32)) / np.array(std, dtype=np.float32)
     tensor = torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0).contiguous()
     return tensor, affine
+
+
+def preprocess_cropped_image(
+    image: np.ndarray,
+    crop_xyxy: tuple[int, int, int, int],
+    input_size: int = 384,
+    mean: tuple[float, float, float] = IMAGENET_MEAN,
+    std: tuple[float, float, float] = IMAGENET_STD,
+) -> tuple[torch.Tensor, AffineTransform]:
+    """Crop image to [x1, y1, x2, y2], letterbox+normalize, and return AffineTransform from original -> crop space."""
+    orig_h, orig_w = image.shape[:2]
+    x1, y1, x2, y2 = crop_xyxy
+    x1 = max(0, min(int(x1), orig_w - 1))
+    y1 = max(0, min(int(y1), orig_h - 1))
+    x2 = max(x1 + 1, min(int(x2), orig_w))
+    y2 = max(y1 + 1, min(int(y2), orig_h))
+
+    cropped = image[y1:y2, x1:x2]
+    tensor, letterbox = preprocess_image(cropped, input_size=input_size, mean=mean, std=std)
+    crop_shift = AffineTransform(A=np.eye(2), b=-np.array([float(x1), float(y1)]))
+    return tensor, crop_shift.compose(letterbox)

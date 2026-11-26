@@ -22,7 +22,6 @@ from training.mfld_full_comparison import BODY, IX, TIPS, criterion_keypoints, i
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "backend" / "app" / "data" / "mfld_benchmark.json"
-MFLD_REPORTED_OKS = {"mean_OKS": 0.7086, "AP": 0.4311, "AP.75": 0.3162}   # from mfld-net's own evaluate.py (betta_full run)
 
 
 def row(key, label, unit, ours, mfld, higher_is_better, note=None):
@@ -36,7 +35,9 @@ def row(key, label, unit, ours, mfld, higher_is_better, note=None):
 def main() -> None:
     mids, mpred, _ = load_mfld("test")
     oids, ov = load_ours("test")
-    assert mids == oids
+    assert set(mids) == set(oids), "MFLD and v4 test image IDs do not match"
+    m_index = {iid: i for i, iid in enumerate(mids)}
+    mpred = np.stack([mpred[m_index[iid]] for iid in oids])
     gt, vis, opred = ov["gt"], ov["vis_mask"].astype(bool), ov["pred_mu"]
     em, eo = np.linalg.norm(mpred - gt, axis=-1), np.linalg.norm(opred - gt, axis=-1)
     rows = []
@@ -105,13 +106,8 @@ def main() -> None:
     coco = json.loads((ROOT / "backend" / "data" / "annotations" / "annotations.json").read_text())
     meta = {str(i["id"]): i for i in coco["images"]}
     body = np.linalg.norm(gt[:, IX["snout_tip"]] - 0.5 * (gt[:, IX["peduncle_top"]] + gt[:, IX["peduncle_bottom"]]), axis=1)
-    # photos 5-8 are the original random sample (seed 0) and stay; photos 1-4 are a fresh random draw (seed 1) from the rest
-    keep_ids = ["507", "447", "79", "996"]
-    keep_idx = [oids.index(i) for i in keep_ids]
-    old_idx = set(np.random.default_rng(0).choice(len(gt), 8, replace=False).tolist())
-    pool = [i for i in range(len(gt)) if i not in old_idx]
-    fresh = np.random.default_rng(1).choice(pool, 4, replace=False).tolist()
-    pick = fresh + keep_idx
+    # 8 test images drawn at random with a fixed seed (not hand-picked)
+    pick = np.random.default_rng(42).choice(len(gt), min(8, len(gt)), replace=False).tolist()
     examples = []
     for i in pick:
         iid = oids[int(i)]
@@ -122,15 +118,14 @@ def main() -> None:
                                         "mfld": [float(mpred[i, j, 0]), float(mpred[i, j, 1])]} for j, k in enumerate(K)]})
     out = {
         "generated": date.today().isoformat(), "split": "test", "n_images": int(len(gt)),
-        "ours": {"name": "BettaTool (HRNet-W32 + probabilistic heads, v3)", "training": "1,161 training images (70%), ImageNet-pretrained backbone, fish-box crop input"},
-        "mfld": {"name": "MFLD-Net (retrained)", "training": "1,127 training images (68%) from scratch, fish-box crop input, same split",
-                 "reported_oks": MFLD_REPORTED_OKS},
-        "protocol": "Both models scored against our annotations on the same 247 held-out test images, in original-photo pixels, with the labelled "
-                    "fish box as the crop. Error figures are lower-is-better; PCK and accuracy are higher-is-better.",
+        "ours": {"name": "BettaTool (HRNet-W32 + probabilistic heads, v4)", "training": "1,153 training images (70%, 0 cross-split duplicate pairs), ImageNet-pretrained HRNet-W32 backbone, 2-stage decoupled training + Flip TTA"},
+        "mfld": {"name": "MFLD-Net (retrained)", "training": "1,153 training images (70%) from scratch, whole-image 224x224 input per Saleh et al. (2023), same clean grouped split",
+                 "reported_oks": None},
+        "protocol": "Both models scored against our annotations on the same 247 held-out test images (all 13/13 keypoints visible, 0 cross-split pairs), in original-photo pixels. BettaTool uses fish-box cropping (384x384 HRNet-W32 + Flip TTA), while MFLD-Net uses its published whole-image 224x224 input (Saleh et al., 2023). Error figures are lower-is-better; PCK and accuracy are higher-is-better.",
         "rows": rows, "per_keypoint": per_kp, "examples": examples,
-        "examples_note": "8 test images drawn at random (fixed seeds), not hand-picked. Green = human label, blue = BettaTool, orange = MFLD-Net.",
-        "caveats": ["MFLD-Net is far smaller and faster; the accuracy gap partly reflects model size and ImageNet pretraining.",
-                    "The live overlay in the app feeds both models the whole photo (the app has no fish detector), which is harder than the benchmark input.",
+        "examples_note": "8 test images drawn at random (fixed seed 42), not hand-picked. Green = human label, blue = BettaTool, orange = MFLD-Net.",
+        "caveats": ["MFLD-Net is far smaller and faster and takes the whole uncropped 224x224 image per its paper; the accuracy gap reflects model capacity, ImageNet pretraining, and fish-box cropping.",
+                    "On live uploads, BettaTool uses automatic YOLO fish cropping while MFLD-Net sees the whole uploaded photo.",
                     "A single uploaded photo has no ground truth, so differences on one image show disagreement, not which model is right."],
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
