@@ -1,11 +1,7 @@
-"""Overlay renderer: predicted keypoints, 95% covariance ellipses and ground
-truth (when available), drawn on the original image
-(Build Prompt v2 §10.5). Also auto-exports the 20 best/worst test images by
-radial error into the run directory.
+"""Overlay renderer: predicted keypoints, 95% covariance ellipses, and ground
+truth (when available) drawn on the original image, plus best/worst exports.
 
-Pure PIL + NumPy + Matplotlib (no torch dependency) — takes plain arrays,
-so it can be called from `evaluate.py` (torch tensors, `.cpu().numpy()`'d
-first) or directly from a notebook while writing up results.
+Uses PIL, NumPy, and Matplotlib only so it can run on CPU or inside notebooks.
 """
 
 from __future__ import annotations
@@ -26,9 +22,7 @@ def _covariance_ellipse_params(cov: np.ndarray, n_std: float) -> tuple[float, fl
     """Returns (width, height, angle_degrees) of the `n_std`-sigma ellipse for a 2x2 covariance.
 
     `n_std` for a 95% confidence ellipse under a 2D Gaussian is
-    sqrt(chi2.ppf(0.95, df=2)) ≈ 2.448 — pass that in explicitly from the
-    caller (which reads it from `evaluation.coverage_levels` in config)
-    rather than hardcoding it here.
+    sqrt(chi2.ppf(0.95, df=2)) ~= 2.448; pass that explicitly from the caller.
     """
     eigvals, eigvecs = np.linalg.eigh(cov)
     eigvals = np.clip(eigvals, 0, None)
@@ -53,14 +47,13 @@ def render_overlay(
         image: (H, W, 3) uint8 array, ORIGINAL-image pixels.
         pred_mu: (K, 2) predicted coordinates, original-image pixels.
         pred_cov: (K, 2, 2) predicted covariances, original-image px^2 units
-            (already transformed via `app/perception/geometry.py` — this
-            function does no unit conversion of its own).
+            (already transformed via `app/perception/geometry.py`).
         gt_mu: optional (K, 2) ground truth, drawn as small crosses.
         ellipse_n_std: number of standard deviations for the drawn ellipse.
         title: optional figure title (e.g. the image_id and its radial error).
 
     Returns:
-        A matplotlib Figure — caller saves it (`fig.savefig(...)`) and closes it.
+        A matplotlib Figure; caller saves (`fig.savefig(...)`) and closes it.
     """
     fig = Figure(figsize=(8, 8))
     ax = fig.add_subplot(111)
@@ -109,6 +102,6 @@ def export_best_worst(
         for rank, i in enumerate(indices):
             fig = render_overlay(
                 images[i], pred_mu[i], pred_cov[i], gt_mu[i],
-                title=f"{image_ids[i]} — mean radial error {per_image_error[i]:.2f}px",
+                title=f"{image_ids[i]} - mean radial error {per_image_error[i]:.2f}px",
             )
             fig.savefig(target_dir / f"{rank:02d}_{image_ids[i]}.png", dpi=100)

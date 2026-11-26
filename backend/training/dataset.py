@@ -62,13 +62,10 @@ def _validate_sample(sample: dict[str, Any], images_by_id: dict[str, dict[str, A
         problems.append(f"fish_box must be [x, y, w, h], got {sample['fish_box']!r}")
 
     if "specimen_id" not in sample:
-        problems.append("missing specimen_id (required for grouped splitting — see training/splitting.py)")
+        problems.append("missing specimen_id (required by training/splitting.py)")
 
     if "id" not in sample:
-        problems.append(
-            "missing annotation id (required to disambiguate multiple fish sharing one image_id — "
-            "see BettaKeypointDataset._load_crop's cache key)"
-        )
+        problems.append("missing annotation id (needed to separate multi-fish boxes in the same image)")
 
     return problems
 

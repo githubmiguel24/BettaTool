@@ -1,7 +1,7 @@
 """Minimal report persistence.
 
 TODO: replace this in-memory dict with a real database (SQLite/Postgres)
-before deployment — history is currently lost on every restart.
+before deployment; history is currently lost on every restart.
 """
 
 from __future__ import annotations

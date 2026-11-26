@@ -1,1 +1,1 @@
-"""Qualitative visualization: keypoint + covariance-ellipse overlays (Build Prompt v2 §10.5)."""
+"""Keypoint and covariance-ellipse overlay visualization utilities."""

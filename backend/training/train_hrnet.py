@@ -456,9 +456,8 @@ def _check_covariance_collapse(mean_sigma_px: float, mean_error_px: float, cfg: 
     if mean_sigma_px <= sigma_min * 1.5 and mean_error_px > sigma_min * 3:
         logger.warning(
             "WARNING: covariance collapse detected (mean predicted sigma=%.3fpx is near "
-            "sigma_min=%.3fpx while mean radial error=%.3fpx stays high). This run's "
-            "uncertainty estimates are not trustworthy regardless of localization RMSE — "
-            "see Build Prompt v2 §7.",
+            "sigma_min=%.3fpx while mean radial error=%.3fpx stays high). Uncertainty "
+            "estimates may not be reliable regardless of localization RMSE.",
             mean_sigma_px, sigma_min, mean_error_px,
         )
 
@@ -520,8 +519,8 @@ def main() -> None:
         "--resume",
         type=str,
         default=None,
-        help="Path to a 'last.pt' checkpoint (NOT 'best.pt' — it lacks optimizer/scaler "
-        "state) to continue a cut-off run from its next epoch, in its original run directory.",
+        help="Path to a 'last.pt' checkpoint (not 'best.pt', which lacks optimizer/scaler "
+        "state) to continue an interrupted run from its next epoch.",
     )
     args = parser.parse_args()
 
@@ -543,8 +542,8 @@ def main() -> None:
         resume_ckpt = torch.load(resume_path, map_location="cpu")
         if "optimizer" not in resume_ckpt:
             raise SystemExit(
-                f"{resume_path} has no optimizer state — only 'last.pt' checkpoints can resume "
-                "training ('best.pt' is weights-only, for deployment). Point --resume at last.pt."
+                f"{resume_path} has no optimizer state; only 'last.pt' checkpoints can resume "
+                "training ('best.pt' is weights-only). Point --resume at last.pt."
             )
         resume_stage = resume_ckpt["stage"]
         resume_epoch = resume_ckpt["epoch"]

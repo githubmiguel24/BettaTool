@@ -1,12 +1,10 @@
-"""Full evaluation: localization + calibration metrics
-and qualitative overlay export (Build Prompt v2 §9.1, §10).
+"""Full evaluation: localization + calibration metrics and qualitative overlay export.
 
     python -m training.evaluate --config training/configs/hrnet_w32.yaml \\
         --checkpoint training/runs/<run>/checkpoints/best.pt --split test
 
 Reports land in `<checkpoint's run dir>/eval_<split>/`: a JSON metrics
-summary, the reliability plot PNG, and `overlay/best/` + `overlay/worst/`
-(20 images each, Build Prompt v2 §10.5).
+summary, the reliability plot PNG, and `overlay/best/` + `overlay/worst/` (20 images each).
 """
 
 from __future__ import annotations

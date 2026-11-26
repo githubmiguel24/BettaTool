@@ -60,7 +60,7 @@ def build_backbone(source: str = "auto", backbone_name: str = "hrnet_w32") -> tu
                 warnings.warn(
                     f"timm hrnet_w32 fused to {out_channels} channels but the self-contained "
                     f"backbone defines {HRNetW32Backbone.out_channels}. The heads size themselves "
-                    "from whichever backbone loaded, so this runs — but the two paths are no "
+                    "from whichever backbone loaded, so this runs, though the two paths are no "
                     "longer interchangeable; check the installed timm version.",
                     stacklevel=2,
                 )

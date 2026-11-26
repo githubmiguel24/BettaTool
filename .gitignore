@@ -3,7 +3,7 @@ frontend/node_modules/
 frontend/dist/
 frontend/.vite/
 
-# Training artifacts — never commit checkpoints or run logs, they're large
+# Training artifacts (never commit checkpoints or run logs, they are large)
 backend/training/runs/*
 !backend/training/runs/v4_run/
 backend/training/runs/v4_run/*

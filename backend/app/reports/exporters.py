@@ -23,4 +23,4 @@ def export_pdf(report: AssessmentReport) -> bytes:
     Raises for now so the export endpoint fails loudly instead of silently
     returning an empty/broken file.
     """
-    raise NotImplementedError("PDF export not yet implemented — see TODO above.")
+    raise NotImplementedError("PDF export not yet implemented.")

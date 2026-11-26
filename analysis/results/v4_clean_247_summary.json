@@ -1,0 +1,647 @@
+{
+  "selected_seed": 42,
+  "seed_val_summaries": {
+    "42": {
+      "val_macro_f1": 0.7799999999999999,
+      "val_ratio_pooled_f1": 0.7272727272727273,
+      "val_overall_rmse_px": 33.57044982910156,
+      "val_fin_rmse_px": 51.59646987915039,
+      "val_tsi_decided": 860,
+      "val_tsi_errors": 2,
+      "val_tsi_acc": 0.9976744186046511
+    },
+    "43": {
+      "val_macro_f1": 0.7571154898741106,
+      "val_ratio_pooled_f1": 0.7153284671532847,
+      "val_overall_rmse_px": 32.816410064697266,
+      "val_fin_rmse_px": 51.74032974243164,
+      "val_tsi_decided": 819,
+      "val_tsi_errors": 4,
+      "val_tsi_acc": 0.9951159951159951
+    }
+  },
+  "calibrated_factors": {
+    "caudal-spread-angle": 5.128640785581172,
+    "dorsal-body-ratio": 4.06609951689559,
+    "anal-body-ratio": 3.0019222490672455,
+    "caudal-body-ratio": 1.9382315444373046,
+    "anal-length-width-ratio": 2.444114629272414
+  },
+  "crossfit_val_diagnostics": {
+    "factors": {
+      "caudal-spread-angle": 5.128640785581172,
+      "dorsal-body-ratio": 4.06609951689559,
+      "anal-body-ratio": 3.0019222490672455,
+      "caudal-body-ratio": 1.9382315444373046,
+      "anal-length-width-ratio": 2.444114629272414
+    },
+    "criteria": {
+      "caudal-spread-angle": {
+        "fold_factors": [
+          5.029304386573289,
+          5.186574487971292,
+          5.186574487971292,
+          4.970155343373129,
+          5.186574487971292
+        ],
+        "held_coverage": 0.957983193277311,
+        "n_held": 238,
+        "calibration_groups": 237,
+        "full_validation_factor": 5.128640785581172
+      },
+      "dorsal-body-ratio": {
+        "fold_factors": [
+          4.420811731593835,
+          4.06609951689559,
+          4.06609951689559,
+          3.911751711970419,
+          4.53133843113949
+        ],
+        "held_coverage": 0.9510204081632653,
+        "n_held": 245,
+        "calibration_groups": 244,
+        "full_validation_factor": 4.06609951689559
+      },
+      "anal-body-ratio": {
+        "fold_factors": [
+          3.1233173680684487,
+          3.1233173680684487,
+          3.0019222490672455,
+          3.1233173680684487,
+          2.9150642891947394
+        ],
+        "held_coverage": 0.9512195121951219,
+        "n_held": 246,
+        "calibration_groups": 245,
+        "full_validation_factor": 3.0019222490672455
+      },
+      "caudal-body-ratio": {
+        "fold_factors": [
+          2.0072796851463033,
+          2.0072796851463033,
+          1.8344535927036636,
+          1.9382315444373046,
+          1.793595151336788
+        ],
+        "held_coverage": 0.9537815126050421,
+        "n_held": 238,
+        "calibration_groups": 237,
+        "full_validation_factor": 1.9382315444373046
+      },
+      "anal-length-width-ratio": {
+        "fold_factors": [
+          2.6275053871898617,
+          2.6275053871898617,
+          2.5335925236054826,
+          2.5335925236054826,
+          2.226471325387298
+        ],
+        "held_coverage": 0.9471544715447154,
+        "n_held": 246,
+        "calibration_groups": 245,
+        "full_validation_factor": 2.444114629272414
+      }
+    },
+    "n_groups": 245
+  },
+  "table1_localization": {
+    "n_test_images": 247,
+    "n_visible_keypoints": 3211,
+    "v4": {
+      "overall_rmse_px": 30.0938345306448,
+      "fin_rmse_px": 47.30138804416895,
+      "body_rmse_px": 8.560073330049025,
+      "mean_error_px": 14.260379071593869,
+      "median_error_px": 6.294295532805203,
+      "pck_002": 0.5540330115228901,
+      "pck_005": 0.7975708502024291,
+      "pck_010": 0.9118654624727499,
+      "win_rate_pct": 99.19028340080972
+    },
+    "mfld": {
+      "overall_rmse_px": 119.64701386142899,
+      "fin_rmse_px": 152.88647748023996,
+      "body_rmse_px": 93.02481393145942,
+      "mean_error_px": 52.46522470021929,
+      "median_error_px": 20.138057479979622,
+      "pck_002": 0.19433198380566802,
+      "pck_005": 0.47337278106508873,
+      "pck_010": 0.6729990657116163,
+      "win_rate_pct": 0.8097165991902834
+    },
+    "per_keypoint": [
+      {
+        "keypoint": "snout_tip",
+        "v4_rmse_px": 4.396502429806079,
+        "mfld_rmse_px": 159.64764726188582,
+        "v4_mean_px": 3.2905498546357856,
+        "mfld_mean_px": 42.07698898976017,
+        "ratio_mfld_over_v4_rmse": 36.31242102348334
+      },
+      {
+        "keypoint": "eye_center",
+        "v4_rmse_px": 4.71151738937468,
+        "mfld_rmse_px": 141.52468433173559,
+        "v4_mean_px": 2.8416967843381458,
+        "mfld_mean_px": 35.802492267178785,
+        "ratio_mfld_over_v4_rmse": 30.03802652854455
+      },
+      {
+        "keypoint": "dorsal_base_ant",
+        "v4_rmse_px": 6.144492832230224,
+        "mfld_rmse_px": 60.866616255782354,
+        "v4_mean_px": 3.31315487573386,
+        "mfld_mean_px": 24.04625213300097,
+        "ratio_mfld_over_v4_rmse": 9.905881236692732
+      },
+      {
+        "keypoint": "dorsal_base_post",
+        "v4_rmse_px": 9.688048463491441,
+        "mfld_rmse_px": 63.437498939427904,
+        "v4_mean_px": 6.639991819416462,
+        "mfld_mean_px": 25.923190933737416,
+        "ratio_mfld_over_v4_rmse": 6.548016267516264
+      },
+      {
+        "keypoint": "dorsal_tip",
+        "v4_rmse_px": 57.10336714198484,
+        "mfld_rmse_px": 142.6967346563276,
+        "v4_mean_px": 34.33768904984592,
+        "mfld_mean_px": 79.36115548878712,
+        "ratio_mfld_over_v4_rmse": 2.498919797522953
+      },
+      {
+        "keypoint": "peduncle_top",
+        "v4_rmse_px": 10.5319709989536,
+        "mfld_rmse_px": 71.57750352936817,
+        "v4_mean_px": 7.5856693449227794,
+        "mfld_mean_px": 26.78044567598331,
+        "ratio_mfld_over_v4_rmse": 6.796211605261705
+      },
+      {
+        "keypoint": "peduncle_bottom",
+        "v4_rmse_px": 8.877796301912284,
+        "mfld_rmse_px": 57.2534778035601,
+        "v4_mean_px": 6.991969590570779,
+        "mfld_mean_px": 27.96469402419918,
+        "ratio_mfld_over_v4_rmse": 6.449064143455022
+      },
+      {
+        "keypoint": "caudal_tip_upper",
+        "v4_rmse_px": 45.23600185288933,
+        "mfld_rmse_px": 168.65281781005964,
+        "v4_mean_px": 27.749154137671894,
+        "mfld_mean_px": 92.72417316183905,
+        "ratio_mfld_over_v4_rmse": 3.7282874458828283
+      },
+      {
+        "keypoint": "caudal_tip_lower",
+        "v4_rmse_px": 36.3814180260639,
+        "mfld_rmse_px": 110.63583611443559,
+        "v4_mean_px": 21.32468331058569,
+        "mfld_mean_px": 72.6961664768265,
+        "ratio_mfld_over_v4_rmse": 3.0409984579263876
+      },
+      {
+        "keypoint": "caudal_center",
+        "v4_rmse_px": 57.305880699539415,
+        "mfld_rmse_px": 186.77117957119654,
+        "v4_mean_px": 30.984130583330888,
+        "mfld_mean_px": 104.12642777137559,
+        "ratio_mfld_over_v4_rmse": 3.2591974382255273
+      },
+      {
+        "keypoint": "anal_base_ant",
+        "v4_rmse_px": 11.582908581249034,
+        "mfld_rmse_px": 63.99857276874712,
+        "v4_mean_px": 8.627113039425085,
+        "mfld_mean_px": 31.829661085871855,
+        "ratio_mfld_over_v4_rmse": 5.52525924898959
+      },
+      {
+        "keypoint": "anal_base_post",
+        "v4_rmse_px": 9.442281869439983,
+        "mfld_rmse_px": 59.04356196702202,
+        "v4_mean_px": 6.701393836859152,
+        "mfld_mean_px": 28.666167623711836,
+        "ratio_mfld_over_v4_rmse": 6.253103093450002
+      },
+      {
+        "keypoint": "anal_tip",
+        "v4_rmse_px": 35.67134160080438,
+        "mfld_rmse_px": 144.71172099581864,
+        "v4_mean_px": 24.997731703383835,
+        "mfld_mean_px": 90.05010547057897,
+        "ratio_mfld_over_v4_rmse": 4.056806234407382
+      }
+    ]
+  },
+  "table2_3_criteria": {
+    "criteria": {
+      "caudal-spread-angle": {
+        "n": 247,
+        "forced_v4": {
+          "n": 247,
+          "accuracy": 1.0,
+          "tp": 247,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "fault_f1": 1.0,
+          "mae": 7.356574472913582,
+          "rel_mae_pct": 4.868423972280634
+        },
+        "forced_mfld": {
+          "n": 247,
+          "accuracy": 1.0,
+          "tp": 247,
+          "fp": 0,
+          "fn": 0,
+          "tn": 0,
+          "fault_f1": 1.0,
+          "mae": 26.219194693689634,
+          "rel_mae_pct": 17.351303443013656
+        },
+        "tsi_gated_v4": {
+          "total": 247,
+          "decided": 156,
+          "deferred": 91,
+          "fault_called_pass": 0,
+          "pass_called_fault": 0,
+          "errors": 0,
+          "coverage": 0.631578947368421,
+          "accuracy_decided": 1.0,
+          "empirical_95_coverage": 0.9554655870445344,
+          "calibration_factor": 5.128640785581172
+        }
+      },
+      "dorsal-body-ratio": {
+        "n": 247,
+        "forced_v4": {
+          "n": 247,
+          "accuracy": 0.902834008097166,
+          "tp": 27,
+          "fp": 6,
+          "fn": 18,
+          "tn": 196,
+          "fault_f1": 0.6923076923076923,
+          "mae": 0.04762597786006016,
+          "rel_mae_pct": 8.047274780563848
+        },
+        "forced_mfld": {
+          "n": 247,
+          "accuracy": 0.7530364372469636,
+          "tp": 24,
+          "fp": 40,
+          "fn": 21,
+          "tn": 162,
+          "fault_f1": 0.44036697247706424,
+          "mae": 0.1053533018399296,
+          "rel_mae_pct": 17.80135562647585
+        },
+        "tsi_gated_v4": {
+          "total": 247,
+          "decided": 91,
+          "deferred": 156,
+          "fault_called_pass": 1,
+          "pass_called_fault": 0,
+          "errors": 1,
+          "coverage": 0.3684210526315789,
+          "accuracy_decided": 0.989010989010989,
+          "empirical_95_coverage": 0.9271255060728745,
+          "calibration_factor": 4.06609951689559
+        }
+      },
+      "anal-body-ratio": {
+        "n": 247,
+        "forced_v4": {
+          "n": 247,
+          "accuracy": 0.97165991902834,
+          "tp": 11,
+          "fp": 2,
+          "fn": 5,
+          "tn": 229,
+          "fault_f1": 0.7586206896551724,
+          "mae": 0.02902400631871054,
+          "rel_mae_pct": 4.417416399716986
+        },
+        "forced_mfld": {
+          "n": 247,
+          "accuracy": 0.8623481781376519,
+          "tp": 10,
+          "fp": 28,
+          "fn": 6,
+          "tn": 203,
+          "fault_f1": 0.37037037037037035,
+          "mae": 0.09641963452521254,
+          "rel_mae_pct": 14.674944255776841
+        },
+        "tsi_gated_v4": {
+          "total": 247,
+          "decided": 195,
+          "deferred": 52,
+          "fault_called_pass": 0,
+          "pass_called_fault": 0,
+          "errors": 0,
+          "coverage": 0.7894736842105263,
+          "accuracy_decided": 1.0,
+          "empirical_95_coverage": 0.9554655870445344,
+          "calibration_factor": 3.0019222490672455
+        }
+      },
+      "caudal-body-ratio": {
+        "n": 247,
+        "forced_v4": {
+          "n": 247,
+          "accuracy": 0.9959514170040485,
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 244,
+          "fault_f1": 0.8,
+          "mae": 0.023454408543639543,
+          "rel_mae_pct": 3.1733199977642137
+        },
+        "forced_mfld": {
+          "n": 247,
+          "accuracy": 0.9271255060728745,
+          "tp": 0,
+          "fp": 15,
+          "fn": 3,
+          "tn": 229,
+          "fault_f1": 0.0,
+          "mae": 0.1067254168557734,
+          "rel_mae_pct": 14.439669154223484
+        },
+        "tsi_gated_v4": {
+          "total": 247,
+          "decided": 238,
+          "deferred": 9,
+          "fault_called_pass": 0,
+          "pass_called_fault": 0,
+          "errors": 0,
+          "coverage": 0.9635627530364372,
+          "accuracy_decided": 1.0,
+          "empirical_95_coverage": 0.979757085020243,
+          "calibration_factor": 1.9382315444373046
+        }
+      },
+      "anal-length-width-ratio": {
+        "n": 247,
+        "forced_v4": {
+          "n": 247,
+          "accuracy": 0.979757085020243,
+          "tp": 6,
+          "fp": 0,
+          "fn": 5,
+          "tn": 236,
+          "fault_f1": 0.7058823529411765,
+          "mae": 0.06531955342253523,
+          "rel_mae_pct": 5.658123472092639
+        },
+        "forced_mfld": {
+          "n": 247,
+          "accuracy": 0.9149797570850202,
+          "tp": 2,
+          "fp": 12,
+          "fn": 9,
+          "tn": 224,
+          "fault_f1": 0.16,
+          "mae": 0.18266600978613937,
+          "rel_mae_pct": 15.822931777238477
+        },
+        "tsi_gated_v4": {
+          "total": 247,
+          "decided": 201,
+          "deferred": 46,
+          "fault_called_pass": 3,
+          "pass_called_fault": 0,
+          "errors": 3,
+          "coverage": 0.8137651821862348,
+          "accuracy_decided": 0.9850746268656716,
+          "empirical_95_coverage": 0.9635627530364372,
+          "calibration_factor": 2.444114629272414
+        }
+      }
+    },
+    "pooled": {
+      "forced_v4": {
+        "n": 1235,
+        "correct": 1198,
+        "tp": 293,
+        "fp": 8,
+        "fn": 29,
+        "tn": 905,
+        "accuracy": 0.9700404858299595,
+        "pooled_f1": 0.9406099518459069
+      },
+      "forced_mfld": {
+        "n": 1235,
+        "correct": 1101,
+        "tp": 283,
+        "fp": 95,
+        "fn": 39,
+        "tn": 818,
+        "accuracy": 0.891497975708502,
+        "pooled_f1": 0.8085714285714286
+      },
+      "tsi_gated_v4": {
+        "total": 1235,
+        "decided": 881,
+        "fault_called_pass": 4,
+        "pass_called_fault": 0,
+        "errors": 4,
+        "coverage": 0.7133603238866397,
+        "accuracy_decided": 0.9954597048808173,
+        "empirical_95_coverage": 0.9562753036437247
+      }
+    }
+  },
+  "table4_mcnemar": [
+    {
+      "criterion": "caudal-spread-angle",
+      "n": 247,
+      "v4_correct": 247,
+      "mfld_correct": 247,
+      "both_correct": 247,
+      "b_v4_only": 0,
+      "c_mfld_only": 0,
+      "both_wrong": 0,
+      "p_raw": 1.0,
+      "p_holm": 1.0
+    },
+    {
+      "criterion": "dorsal-body-ratio",
+      "n": 247,
+      "v4_correct": 223,
+      "mfld_correct": 186,
+      "both_correct": 170,
+      "b_v4_only": 53,
+      "c_mfld_only": 16,
+      "both_wrong": 8,
+      "p_raw": 9.095063055186201e-06,
+      "p_holm": 3.6380252220744806e-05
+    },
+    {
+      "criterion": "anal-body-ratio",
+      "n": 247,
+      "v4_correct": 240,
+      "mfld_correct": 213,
+      "both_correct": 210,
+      "b_v4_only": 30,
+      "c_mfld_only": 3,
+      "both_wrong": 4,
+      "p_raw": 1.4011748135089874e-06,
+      "p_holm": 7.005874067544937e-06
+    },
+    {
+      "criterion": "caudal-body-ratio",
+      "n": 247,
+      "v4_correct": 246,
+      "mfld_correct": 229,
+      "both_correct": 229,
+      "b_v4_only": 17,
+      "c_mfld_only": 0,
+      "both_wrong": 1,
+      "p_raw": 1.52587890625e-05,
+      "p_holm": 4.57763671875e-05
+    },
+    {
+      "criterion": "anal-length-width-ratio",
+      "n": 247,
+      "v4_correct": 242,
+      "mfld_correct": 226,
+      "both_correct": 226,
+      "b_v4_only": 16,
+      "c_mfld_only": 0,
+      "both_wrong": 5,
+      "p_raw": 3.0517578125e-05,
+      "p_holm": 6.103515625e-05
+    }
+  ],
+  "tta_off_ablation": {
+    "calibrated_factors": {
+      "caudal-spread-angle": 6.022367291967275,
+      "dorsal-body-ratio": 4.213258320289074,
+      "anal-body-ratio": 3.0257145979943454,
+      "caudal-body-ratio": 2.1830281852507425,
+      "anal-length-width-ratio": 2.4727957389030846
+    },
+    "ratio_report": {
+      "macro_f1": 0.7392112958035879,
+      "ratio_recall": 0.5866666666666667,
+      "ratio_pooled_f1": 0.6875,
+      "normalized_measurement_mae": 0.24819459035626334,
+      "overall_rmse_px": 30.27901840209961,
+      "fin_rmse_px": 47.539337158203125,
+      "mean_error_px": 14.629075050354004,
+      "median_error_px": 6.387815952301025,
+      "pck_005": 0.7894736842105263,
+      "criteria": {
+        "dorsal-body-ratio": {
+          "tp": 24,
+          "fp": 8,
+          "fn": 21,
+          "tn": 194,
+          "n_fault": 45,
+          "n_pass": 202,
+          "f1": 0.6233766233766234,
+          "measurement_mae": 0.04808138785517423
+        },
+        "anal-body-ratio": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 4,
+          "tn": 230,
+          "n_fault": 16,
+          "n_pass": 231,
+          "f1": 0.8275862068965517,
+          "measurement_mae": 0.029131515246737013
+        },
+        "caudal-body-ratio": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "tn": 244,
+          "n_fault": 3,
+          "n_pass": 244,
+          "f1": 0.8,
+          "measurement_mae": 0.02427485994474102
+        },
+        "anal-length-width-ratio": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 5,
+          "tn": 236,
+          "n_fault": 11,
+          "n_pass": 236,
+          "f1": 0.7058823529411765,
+          "measurement_mae": 0.06520406629425764
+        }
+      }
+    },
+    "tsi_gated_at_1": {
+      "pooled": {
+        "total": 1235,
+        "decided": 858,
+        "fault_called_pass": 6,
+        "pass_called_fault": 0,
+        "errors": 6,
+        "coverage": 0.6947368421052632,
+        "accuracy_decided": 0.993006993006993
+      },
+      "criteria": {
+        "caudal-spread-angle": {
+          "total": 247,
+          "decided": 141,
+          "deferred": 106,
+          "fault_called_pass": 0,
+          "pass_called_fault": 0,
+          "errors": 0,
+          "coverage": 0.5708502024291497,
+          "accuracy_decided": 1.0
+        },
+        "dorsal-body-ratio": {
+          "total": 247,
+          "decided": 90,
+          "deferred": 157,
+          "fault_called_pass": 3,
+          "pass_called_fault": 0,
+          "errors": 3,
+          "coverage": 0.3643724696356275,
+          "accuracy_decided": 0.9666666666666667
+        },
+        "anal-body-ratio": {
+          "total": 247,
+          "decided": 194,
+          "deferred": 53,
+          "fault_called_pass": 0,
+          "pass_called_fault": 0,
+          "errors": 0,
+          "coverage": 0.7854251012145749,
+          "accuracy_decided": 1.0
+        },
+        "caudal-body-ratio": {
+          "total": 247,
+          "decided": 235,
+          "deferred": 12,
+          "fault_called_pass": 0,
+          "pass_called_fault": 0,
+          "errors": 0,
+          "coverage": 0.951417004048583,
+          "accuracy_decided": 1.0
+        },
+        "anal-length-width-ratio": {
+          "total": 247,
+          "decided": 198,
+          "deferred": 49,
+          "fault_called_pass": 3,
+          "pass_called_fault": 0,
+          "errors": 3,
+          "coverage": 0.8016194331983806,
+          "accuracy_decided": 0.9848484848484849
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Consolidated BettaFish unit tests covering detector pipeline, HRNet-W32 v4, Flip TTA, and calibration/gating."""
+"""Unit tests for fish detector, HRNet-W32 v4, Flip TTA, and calibration."""
 from __future__ import annotations
 
 import time
@@ -28,7 +28,7 @@ class TestDetectorPipeline(unittest.TestCase):
         crop = compute_padded_crop((50.0, 50.0, 50.0, 50.0), image_width=200, image_height=150, padding_frac=0.15)
         self.assertEqual(crop, (0, 0, 200, 150))
 
-    def test_missing_weights_falls_back_gracefully(self) -> None:
+    def test_missing_weights_falls_back(self) -> None:
         det = FishDetector(weights_path=BACKEND_ROOT / "models" / "does_not_exist.pt", device="cpu")
         self.assertFalse(det.available)
         dummy = np.zeros((240, 320, 3), dtype=np.uint8)

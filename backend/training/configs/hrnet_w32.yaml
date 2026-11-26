@@ -1,4 +1,4 @@
-# Canonical training and inference configuration for diagram-compliant HRNet-W32 v4
+# HRNet-W32 v4 training and inference configuration
 
 experiment_name: hrnet_w32_v4
 
@@ -56,7 +56,7 @@ training:
 logging:
   log_val_calibration: true
 
-# scale factors for each measurement (calibrated on validation for diagram-compliant HRNet-W32 v4 + Flip TTA on clean 247/247 split)
+# Per-criterion uncertainty scale factors calibrated on validation (HRNet-W32 v4 + Flip TTA, clean 247/247 split)
 measurement_factor:
   caudal-spread-angle: {scale: 5.128641, tsi_scale: 5.128641}
   dorsal-body-ratio: {scale: 4.066100, tsi_scale: 4.066100}

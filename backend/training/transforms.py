@@ -94,7 +94,7 @@ class TrainTransform:
         self, image: np.ndarray, keypoints_xy: np.ndarray, visibility: np.ndarray
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         # make sure flip map stays identity since all landmarks are on the midline
-        assert FLIP_MAP == list(range(NUM_KEYPOINTS)), "flip map must stay the identity — see keypoints.py"
+        assert FLIP_MAP == list(range(NUM_KEYPOINTS)), "flip map must stay the identity (see keypoints.py)"
 
         if self._pipeline is None:
             self._pipeline = self._build_pipeline()

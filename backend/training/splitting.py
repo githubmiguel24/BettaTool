@@ -151,9 +151,7 @@ def load_splits(splits_dir: str | Path, partition_names: list[str]) -> dict[str,
         if not path.is_file():
             raise FileNotFoundError(
                 f"Split file not found: {path}. Splits are computed once and stored on "
-                "disk, never regenerated at runtime — run "
-                "`python -m training.splitting --ann <file>` (or the equivalent step in "
-                "your data-prep script) first."
+                "disk rather than regenerated at runtime. Run `python -m training.splitting --ann <file>` first."
             )
         partitions[name] = json.loads(path.read_text())
     return partitions
@@ -194,8 +192,8 @@ def main() -> None:
     # dont overwrite existing splits unless --force is passed
     if not args.force and any((splits_dir / f"{name}.json").exists() for name in cfg["dataset"]["splits"]):
         raise SystemExit(
-            f"Split files already exist under {splits_dir}. Splits are frozen once written "
-            "(Build Prompt v2 §5.1) — pass --force to intentionally regenerate them."
+            f"Split files already exist under {splits_dir}. Splits are frozen once written; "
+            "pass --force to intentionally regenerate them."
         )
 
     samples = json.loads(Path(args.ann).read_text())["annotations"]

@@ -94,7 +94,7 @@ def compute_criterion_quantities(p: Predictions, fn, tau: float) -> dict[str, np
 
 def binary_label(criterion_key: str, value: float, caudal_rule: str = "ibc") -> str:
     """Pass/Fault. Default ("ibc") is exactly app.decisional.rule_engine.classify binarised for the gate's own
-    bookkeeping — the real, deployed decisional logic in app/decisional/, read here, never modified.
+    bookkeeping (the deployed decisional logic in app/decisional/ is read here, never modified).
 
     caudal_rule="ge180" is a TEMPORARY, analysis-only override for caudal-spread-angle, requested to get a
     non-degenerate Pass/Fault split for that criterion (the real IBC bands make every test fish some Fault band,

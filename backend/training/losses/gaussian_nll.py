@@ -1,36 +1,10 @@
-"""Heteroscedastic Gaussian NLL loss, with beta-NLL weighting and sigma clamping.
-
-Build Prompt v2 §7:
+"""Heteroscedastic Gaussian NLL loss with beta-NLL weighting and sigma clamping.
 
     NLL = 0.5 * log(det Sigma) + 0.5 * (gt - mu)^T Sigma^-1 (gt - mu)
 
-masked over keypoints with visibility 0 or -1, averaged over unmasked
-keypoints then over the batch. Sigma's closed-form 2x2 inverse is used
-instead of `torch.inverse` for speed and numerical control, per spec.
-
-TWO NUMERICAL SAFEGUARDS, both load-bearing under AMP (`training.amp: true`):
-
-1. MASK BEFORE SQUARING, not after. A masked keypoint (visibility 0/-1)
-   carries a meaningless target -- Roboflow writes unlabeled landmarks as
-   (0, 0) -- so its residual against a prediction near the crop centre is
-   ~270px. Squared through the Mahalanobis form with inv_cov up to
-   1/sigma_min^2 = 4, that is ~590,000, which OVERFLOWS fp16 (max 65,504)
-   to `inf`. Multiplying that by a 0.0 mask afterwards gives `inf * 0 =
-   NaN`, not 0 -- so keypoints that were supposed to contribute nothing
-   instead poison the whole batch, every batch, and the model is NaN within
-   one epoch. The residual is therefore zeroed with `torch.where` BEFORE it
-   is ever squared, and the per-keypoint NLL is zeroed the same way.
-
-2. COMPUTE IN FLOAT32. Even for visible keypoints, a large early-training
-   residual squared against a small predicted sigma can exceed fp16 range.
-   The whole loss is evaluated with autocast disabled and inputs upcast, so
-   dynamic range is never the failure mode. This costs almost nothing (the
-   loss is tiny next to the backbone) and the surrounding forward pass is
-   still fp16.
-
-Stage 1 does not exercise either path -- its localization term uses abs(),
-not a square -- which is exactly why a NaN here shows up only at the
-Stage 2 boundary, as soon as lambda_nll ramps above 0.
+Masked over keypoints with visibility 0 or -1 and computed in float32 using a
+closed-form 2x2 inverse. Under AMP fp16, residuals are zeroed via `torch.where`
+before squaring so unlabeled `(0, 0)` landmarks never overflow and poison batches.
 """
 
 from __future__ import annotations
@@ -50,7 +24,7 @@ def closed_form_2x2_inverse(cov: torch.Tensor, eps: float = 1e-8) -> tuple[torch
 
     Returns:
         inv: (..., 2, 2) inverse.
-        det: (...,) determinant (unclamped — used directly in the log-det term).
+        det: (...,) determinant (unclamped, used directly in the log-det term).
     """
     a = cov[..., 0, 0]
     b = cov[..., 0, 1]
@@ -87,8 +61,7 @@ def gaussian_nll_loss(
             which equals the mean eigenvalue for a 2x2 matrix). `beta=0`
             recovers the unweighted NLL; `beta=1` is equivalent to
             unweighted MSE on the residual. Set from
-            `loss.beta_nll` in config — 0.5 is the default and single most
-            effective defense against variance collapse per the spec.
+            `loss.beta_nll` in config (0.5 prevents variance collapse).
 
     Returns:
         Scalar loss, averaged over visible keypoints then over the batch.
