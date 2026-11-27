@@ -42,8 +42,10 @@ class ModelBundle:
         )
 
 
-# fallback to cpu if cuda is set in config but not actually availble
+# resolve "auto" to CUDA if available, and fall back to CPU if CUDA was requested without a GPU
 def _resolve_device(requested: str) -> str:
+    if requested == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
     if requested.startswith("cuda") and not torch.cuda.is_available():
         logger.warning("device=%s requested but CUDA is unavailable; falling back to CPU.", requested)
         return "cpu"

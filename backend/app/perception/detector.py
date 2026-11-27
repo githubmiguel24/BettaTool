@@ -140,8 +140,9 @@ def load_fish_detector(force_reload: bool = False) -> FishDetector:
         if _DETECTOR is not None and not force_reload:
             return _DETECTOR
         from app.core.config import settings  # noqa: PLC0415
+        from app.perception.loader import _resolve_device  # noqa: PLC0415
 
-        device = settings.device if (settings.device.startswith("cuda") and torch.cuda.is_available()) else "cpu"
+        device = _resolve_device(settings.device)
         _DETECTOR = FishDetector(
             weights_path=settings.detector_checkpoint_path,
             device=device,

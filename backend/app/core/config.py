@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     detector_iou_threshold: float = 0.70
     detector_padding_frac: float = 0.15
     use_flip_tta: bool = True
-    device: str = "cpu"  # set to "cuda" on the training/inference GPU box
+    device: str = "auto"  # uses cuda when available, otherwise cpu
     cors_origins: list[str] = ["http://localhost:5173"]  # bettafish-frontend (Vite dev server)
 
     class Config:

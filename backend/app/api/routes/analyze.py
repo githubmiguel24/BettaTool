@@ -16,7 +16,7 @@ from app.perception.keypoints import KEYPOINT_GROUPS, KEYPOINT_SHORT_CODES
 from app.perception.loader import require_trained_bundle
 from app.perception.preprocess import decode_image, preprocess_cropped_image, preprocess_image
 from app.core.config import settings
-from app.pipeline import AssessmentPipeline
+from app.pipeline import AssessmentPipeline, verify_betta_image
 from app.reports.builder import build_report
 from app.reports.labels import KEYPOINT_LABELS
 
@@ -45,7 +45,9 @@ async def analyze_image(file: UploadFile = File(...)) -> AssessmentReport:
     try:
         image = decode_image(data)
         pil_image = Image.open(io.BytesIO(data)).convert("RGB")
+        verify_betta_image(pil_image)
     except ValueError as exc:
+        logger.warning("Upload rejected: %s", str(exc))
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     bundle = require_trained_bundle()  # no trained model -> 503, no results
@@ -62,8 +64,8 @@ async def analyze_image(file: UploadFile = File(...)) -> AssessmentReport:
     pipeline = AssessmentPipeline(bundle.model, device=bundle.device, use_flip_tta=settings.use_flip_tta)
 
     try:
-        # Pass the pil_image into the raw_image parameter
-        output = pipeline.analyze_detailed(tensor, raw_image=pil_image, to_original=to_original)
+        # Gatekeeper already verified pil_image before running detector/HRNet; run pose OOD gate on HRNet output
+        output = pipeline.analyze_detailed(tensor, raw_image=None, to_original=to_original, check_pose=True)
         
     except ValueError as exc:
         logger.warning("Upload rejected: %s", str(exc))
