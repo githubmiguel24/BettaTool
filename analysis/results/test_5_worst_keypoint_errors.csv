@@ -1,0 +1,6 @@
+image_id,file_name,keypoint,group,gt_x,gt_y,pred_x,pred_y,error_px,mfld_error_px
+689,imgi_390_mustard-gas-lue-halfmoon-male-betta-fish-rose-tail808_jpeg_jpeg.rf.96QGplzpi7dX7mnZ6QuM.jpeg,caudal_center,fin_tip,256.44,560.31,60.26,1081.78,557.15,422.2
+873,52_jpg.rf.5XZ0K0y1eUwZZjXEGnL2.jpg,dorsal_tip,fin_tip,940.0,535.0,536.54,739.35,452.26,129.32
+71,1a_jpg.rf.zzs3grelKZsMCOyuN2nH.jpg,caudal_center,fin_tip,3992.03,1665.23,3895.04,1332.58,346.51,101.45
+136,DSC05630_1800x1800_jpeg_jpeg.rf.E3iLudijXjuizPmxOKzV.jpeg,dorsal_tip,fin_tip,1086.57,256.78,1364.61,166.76,292.26,98.08
+1393,imgi_82_Removebackgroundproject_7_jpeg_jpeg.rf.FmGbgrmgBjdgxXp2iXY5.jpeg,caudal_center,fin_tip,1596.56,767.22,1590.94,1044.1,276.93,140.69
