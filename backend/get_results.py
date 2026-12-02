@@ -53,7 +53,7 @@ def show(label: str, got: list, paper: list) -> None:
     # got and paper are lists of already-formatted strings
     same = got == paper
     checks["ok" if same else "diff"] += 1
-    print(f"{label:<44}{'  '.join(got):<40}{'matches paper' if same else 'PAPER: ' + '  '.join(paper)}")
+    print(f"{label:<44}{'  '.join(got):<40}{'matches' if same else 'PAPER: ' + '  '.join(paper)}")
 
 
 def f3(v) -> str:
