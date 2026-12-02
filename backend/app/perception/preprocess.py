@@ -7,7 +7,7 @@ import io
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 from app.perception.geometry import AffineTransform, letterbox_affine
 
@@ -20,7 +20,8 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 def decode_image(data: bytes) -> np.ndarray:
     try:
         with Image.open(io.BytesIO(data)) as im:
-            return np.array(im.convert("RGB"))
+            # apply the EXIF rotation tag (phone photos) so pixel coords match what the browser displays
+            return np.array(ImageOps.exif_transpose(im).convert("RGB"))
     except Exception as exc:  # noqa: BLE001 PIL throws all kinds of errors on bad files
         raise ValueError(f"Could not decode uploaded file as an image: {exc}") from exc
 

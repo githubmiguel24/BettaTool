@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import io
 from PIL import Image
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -34,6 +33,7 @@ async def analyze_image(file: UploadFile = File(...)) -> AssessmentReport:
         raise HTTPException(status_code=400, detail="Uploaded file must be an image.")
 
     data = await file.read()
+    print(f"\n{'=' * 60}\n[INPUT] {ascii(file.filename)}  {len(data):,} bytes")
     if not data:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
     if len(data) > MAX_UPLOAD_BYTES:
@@ -44,8 +44,8 @@ async def analyze_image(file: UploadFile = File(...)) -> AssessmentReport:
 
     try:
         image = decode_image(data)
-        pil_image = Image.open(io.BytesIO(data)).convert("RGB")
-        verify_betta_image(pil_image)
+        print(f"\n[DECODED IMAGE] shape {image.shape}")
+        verify_betta_image(Image.fromarray(image))  # same upright pixels the keypoint model sees
     except ValueError as exc:
         logger.warning("Upload rejected: %s", str(exc))
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -56,6 +56,8 @@ async def analyze_image(file: UploadFile = File(...)) -> AssessmentReport:
     if settings.detector_enabled:
         detector = load_fish_detector()
         det = detector.detect_crop(image)
+        print("\n[FISH DETECTION]")
+        print(f"  boxes {det.num_detections}   confidence {det.confidence}   crop {det.crop_xyxy}")
         tensor, to_crop = preprocess_cropped_image(image, det.crop_xyxy)
     else:
         tensor, to_crop = preprocess_image(image)
@@ -94,6 +96,12 @@ async def analyze_image(file: UploadFile = File(...)) -> AssessmentReport:
     report.image_width = int(orig_w)
     report.image_height = int(orig_h)
     report.model_trained = True
+
+    final = report.final_assessment
+    print("\n[FINAL OUTPUT]")
+    for m in report.measurements:
+        print(f"  {m.criterion_key:<24} {m.value:8.3f}  {m.decision}")
+    print(f"  quality {final.quality}   confidence {final.confidence:.0%}\n{'=' * 60}", flush=True)
 
     save_report(report)
     return report

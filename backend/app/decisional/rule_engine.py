@@ -40,11 +40,11 @@ class CriterionResult:
 def classify_caudal_spread(angle_degrees: float) -> str:
     # map caudal spred angle to the ibc fault band labl
     for band in CAUDAL_SPREAD_ANGLE_BANDS:
-        low_ok = band.low is None or angle_degrees >= band.low
-        high_ok = band.high is None or angle_degrees <= band.high
+        low_ok = band.low is None or angle_degrees > band.low or (band.low_inclusive and angle_degrees == band.low)
+        high_ok = band.high is None or angle_degrees < band.high or (band.high_inclusive and angle_degrees == band.high)
         if low_ok and high_ok:
             return band.label
-    return "Unclassified"
+    return "Unclassified"  # only reachable for a non-number (NaN) angle
 
 
 def classify_ratio(criterion_key: str, value: float) -> str:

@@ -26,16 +26,19 @@ from dataclasses import dataclass
 class FaultBand:
     label: str
     low: float | None  
-    high: float | None 
+    high: float | None
+    low_inclusive: bool = True
+    high_inclusive: bool = True
 
 
 # Caudal spread angle in degrees. The ideal is exactly 180.
+# The bands are continuous so a decimal angle (e.g. 180.5 or 194.5) always falls in exactly one of them.
 CAUDAL_SPREAD_ANGLE_BANDS = [
     FaultBand("Disqualify", 210.0, None),
-    FaultBand("Major Fault", 195.0, 209.0),
-    FaultBand("Slight Fault", 181.0, 194.0),
+    FaultBand("Major Fault", 195.0, 210.0, high_inclusive=False),
+    FaultBand("Slight Fault", 180.0, 195.0, low_inclusive=False, high_inclusive=False),
     FaultBand("Ideal", 180.0, 180.0),
-    FaultBand("Major Fault", 166.0, 179.0),
+    FaultBand("Major Fault", 165.0, 180.0, low_inclusive=False, high_inclusive=False),
     FaultBand("Disqualify", None, 165.0),
 ]
 CAUDAL_SPREAD_ANGLE_THRESHOLD = 180.0  # tau used directl in the TSI formula

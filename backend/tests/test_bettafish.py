@@ -9,6 +9,7 @@ import numpy as np
 import torch
 from PIL import Image
 
+from app.decisional.rule_engine import classify
 from app.perception.detector import FishDetector, compute_padded_crop
 from app.perception.hrnet import HRNetKeypointDetector
 from app.perception.preprocess import preprocess_cropped_image, preprocess_image
@@ -119,8 +120,23 @@ class TestCalibrationAndGating(unittest.TestCase):
         self.assertEqual(n_images, 20)
         self.assertEqual(factor, 25.0)
 
+    def test_caudal_spread_bands_are_continuous(self) -> None:
+        expected = {
+            165.0: "Disqualify",
+            165.5: "Major Fault",
+            179.5: "Major Fault",
+            180.0: "Ideal",
+            180.5: "Slight Fault",
+            194.5: "Slight Fault",
+            195.0: "Major Fault",
+            209.5: "Major Fault",
+            210.0: "Disqualify",
+        }
+        for angle, label in expected.items():
+            self.assertEqual(classify("caudal-spread-angle", angle), label, angle)
+
     def test_unclassified_angle_is_not_counted_as_a_fault(self) -> None:
-        rows = [{"id": "a", "true": 179.5, "estimate": 170.0, "u2": 20.0, "sigma": 0.0, "tsi": 1.0}]
+        rows = [{"id": "a", "true": float("nan"), "estimate": 170.0, "u2": 20.0, "sigma": 0.0, "tsi": 1.0}]
         result = score(rows, "caudal-spread-angle", 1.0)
         self.assertEqual(result["actual_counts"], {"unclassified": 1})
         self.assertEqual(result["decisions"], {"unclassified": 1})

@@ -10,18 +10,19 @@ venv/
 data/raw/*
 !data/raw/.gitkeep
 # the 8 labelled test photos shown in the Compare tab (listed in app/data/mfld_benchmark.json)
-!data/raw/fix_Screenshot 2026-09-13 125306_png_png_jpg.rf.0Zwq9OUMRlAEzkd52oXW.jpg
-!data/raw/RareHalfmoonMulticolorsBettaFish_36631803-407d-4a00-be4f-90f34dace5a5_jpeg_jpeg.rf.5UBj0HvgzC9ABGjNPUsl.jpeg
-!data/raw/510799056_23863983579878141_7543617118468032386_n_jpg.rf.NefmDw077AHVrEZVA54M.jpg
-!data/raw/669459395_122127613461242123_205738449203657998_n_jpg.rf.fGsoxyQEUyeAxoo8VRov.jpg
-!data/raw/download (48)_jpg.rf.xbESzIWEhGGdGsGVoq7h.jpg
-!data/raw/704167380_1447736127366996_3582019693240160231_n_jpg.rf.yWCsvUWSsAsd8WChJnew.jpg
-!data/raw/fix_Screenshot 2026-09-15 132259_png_jpg.rf.7Bwsqr9TNxMrgv4qrRTF.jpg
-!data/raw/1789108825885_jpg.rf.cQyhH8Caf7SBaEv7JGJn.jpg
+!data/raw/imgi_122_marble-dot-halfmoon-male-betta-fish-2_jpeg_jpeg.rf.gNM9fPBPkmgWaUlSWzxV.jpeg
+!data/raw/fix_Screenshot 2026-09-13 114435_png_png_jpg.rf.6pBuQCPcWVMkZkUpTOPA.jpg
+!data/raw/hmblueorange_jpg.rf.S42GRDgvSmkQGEYDJ4SI.jpg
+!data/raw/imgi_110_PINK96_jpeg_jpeg.rf.nstZtSaAfzriugAPEOtM.jpeg
+!data/raw/13_jpg.rf.7LYvSgj3J0PoNLgH0w4j.jpg
+!data/raw/download (6)_webp_webp_webp.rf.aJ33zzM87KoeAcLNidNw.webp
+!data/raw/662256713_1409409067866369_3639802988075968864_n_jpg.rf.HXapaZfGuPKh0J5YXASk.jpg
+!data/raw/fix_Screenshot 2026-09-15 124627_png_jpg.rf.XcMDMFy562U8ldEIpvGI.jpg
 data/annotations/*
 !data/annotations/.gitkeep
 data/splits/*
 !data/splits/.gitkeep
+data/val_aug247/
 app/perception/weights/*
 !app/perception/weights/.gitkeep
 

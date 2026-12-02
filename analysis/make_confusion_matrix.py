@@ -19,7 +19,7 @@ from app.decisional.rule_engine import classify
 from training.mfld_full_comparison import criterion_keypoints
 
 # "not Fault" per classify()'s possible labels: Pass (ratio criteria) or Ideal (caudal-spread-angle at exactly 180).
-# Every other label (Slight/Major Fault, Disqualify, and the rare "Unclassified" gap between bands) counts as Fault.
+# Every other label (Slight/Major Fault and Disqualify) counts as Fault.
 # This mirrors the NOT_FAULT convention of training/mfld_full_comparison.py, i.e. exactly what the deployed system does.
 NOT_FAULT_LABELS = ("Pass", "Ideal")
 

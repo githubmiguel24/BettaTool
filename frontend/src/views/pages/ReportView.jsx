@@ -11,6 +11,7 @@ import { measurements as CRITERIA } from "../../data/measurements.js";
 import { GROUP_LABELS, colorForGroup } from "../../data/keypointGroups.js";
 import { deleteReports, getReport } from "../../api/reports.js";
 import { decisionKind, formatDate, formatValue } from "../../lib/format.js";
+import { downloadCsv } from "../../lib/exportCsv.js";
 import {
   PlusIcon,
   ImageIcon,
@@ -27,28 +28,6 @@ const statusStyles = {
   Defer: { icon: WarningIcon, badge: "bg-amber-100 text-amber-600" },
   Fault: { icon: AlertCircleIcon, badge: "bg-red-100 text-red-600" },
 };
-
-function downloadCsv(report) {
-  const rows = [
-    ["criterion", "value", "uncertainty", "tsi_px", "sigma_hat_px", "decision"],
-    ...report.measurements.map((m) => [
-      m.criterion_key,
-      m.value,
-      m.uncertainty,
-      m.tsi,
-      m.rmse,
-      m.decision,
-    ]),
-  ];
-  const blob = new Blob([rows.map((r) => r.join(",")).join("\n")], {
-    type: "text/csv",
-  });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `report-${report.id.slice(0, 8)}.csv`;
-  link.click();
-  URL.revokeObjectURL(link.href);
-}
 
 function ReportView() {
   const { id } = useParams();

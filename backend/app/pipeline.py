@@ -123,6 +123,9 @@ def preload_betta_classifier(device: str | None = None) -> None:
 
 def verify_betta_image(raw_image, device: str | None = None) -> None:
     sp_idx, sp_conf, st_idx, st_conf = _load_betta_gate(_clip_device_for(device)).predict_checks(raw_image)
+    print("\n[IDENTIFICATION CHECK]")
+    print(f"  subject    : {BETTA_CANDIDATE_LABELS[sp_idx]}  ({sp_conf:.3f})")
+    print(f"  life stage : {BETTA_STAGE_LABELS[st_idx]}  ({st_conf:.3f})")
     if sp_idx != 0 or sp_conf < BETTA_MIN_CONFIDENCE:
         raise ValueError("This image is probably not a betta fish. Please upload a clear side-profile photo of a Halfmoon Betta.")
     if st_idx != 0 or st_conf < BETTA_MIN_STAGE_CONFIDENCE:
@@ -142,6 +145,10 @@ def _verify_lateral_pose(raw_heatmaps: torch.Tensor, raw_covariances: torch.Tens
 
     cov_np = raw_covariances[0].cpu().numpy()
     sig_mean = float(np.sqrt(np.clip(np.diagonal(cov_np, axis1=-2, axis2=-1).mean(axis=-1), 0.0, None)).mean())
+
+    print("\n[POSE CHECK]")
+    print(f"  heatmap peak {peak_mean:.3f}   entropy {ent_mean:.3f}   eye ratio {eye_ratio:.3f}")
+    print(f"  mean sigma {sig_mean:.3f} px   body length {body_len:.1f} px")
 
     if (
         peak_mean < POSE_MIN_PEAK_MEAN
@@ -217,6 +224,10 @@ class AssessmentPipeline:
         # runs the image tensor through detection, uncertainty math, and threshold checks
         image_on_device = image_tensor.to(self.device)
         heatmaps, covariances = self.model(image_on_device)
+        print("\n[HRNET OUTPUT]")
+        print(f"  input tensor : {tuple(image_on_device.shape)}")
+        print(f"  heatmaps     : {tuple(heatmaps.shape)}")
+        print(f"  covariances  : {tuple(covariances.shape)}")
         if check_pose or raw_image is not None:
             _verify_lateral_pose(heatmaps, covariances)
         if self.use_flip_tta:
@@ -239,6 +250,10 @@ class AssessmentPipeline:
             means = to_original.apply_points(means)
             per_keypoint_covariances = to_original.apply_covariances(per_keypoint_covariances)
 
+        print(f"\n[KEYPOINTS in photo pixels]  flip averaging: {'on' if self.use_flip_tta else 'off'}")
+        for i, ((x, y), c) in enumerate(zip(means, per_keypoint_covariances)):
+            print(f"  {i:>2}  x={x:8.1f}  y={y:8.1f}  sigma_x={c[0, 0] ** 0.5:5.2f}  sigma_y={c[1, 1] ** 0.5:5.2f}")
+
         flat_keypoints = means.reshape(-1)
         block_covariance = assemble_block_covariance(per_keypoint_covariances)
 
@@ -258,24 +273,11 @@ class AssessmentPipeline:
 
             results.append(evaluate_criterion(criterion_key, measurement, threshold, uncertainty, tsi, sigma_hat))
             
-            mean_var_x = np.mean(per_keypoint_covariances[:, 0, 0])
-            mean_var_y = np.mean(per_keypoint_covariances[:, 1, 1])
-            # print(f"\n{'='*50}")
-            # print(f"CRITERION: {criterion_key.upper()}")
-            # print("1. PERCEPTUAL TIER DATA:")
-            # print(f"   - Covariance Array Shape: {per_keypoint_covariances.shape}")
-            # print(f"   - Mean Raw Variance (X):  {mean_var_x:.4f} px²")
-            # print(f"   - Mean Raw Variance (Y):  {mean_var_y:.4f} px²")
+            print(f"\n[CRITERION] {criterion_key}")
+            print(f"  measurement : {measurement:.3f} +/- {uncertainty:.3f}   (u_c = {u_c:.4f})")
+            print(f"  threshold   : {threshold}")
+            print(f"  TSI         : {tsi:.2f} px")
+            print(f"  sigma_hat   : {sigma_hat:.2f} px")
+            print(f"  decision    : {results[-1].decision}")
 
-            # print("2. ANALYTICAL TIER DATA:")
-            # print(f"   - Geometric Measurement:  {measurement:.2f} ± {uncertainty:.2f}")
-            # print(f"   - Pixel Error:     {sigma_hat:.4f} px")
-            # print(f"   - TSI:  {tsi:.4f} px")
-
-            # print("3. DECISIONAL TIER DATA:")
-            # print(f"   - IBC Threshold:          {threshold}")
-            # print(f"   - System Confidence:      {'High (Error < TSI)' if sigma_hat < tsi else 'Low (Error >= TSI)'}")
-            # print(f"   - Final Output Flag:      {results.decision_flag}") # Assuming CriterionResult has decision_flag
-            # print(f"{'='*50}")
-            
         return PipelineOutput(criteria=results, keypoints=means, covariances=per_keypoint_covariances)

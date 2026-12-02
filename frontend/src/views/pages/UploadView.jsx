@@ -11,6 +11,7 @@ import { analyzeImage } from "../../api/client.js";
 import { deleteReports, saveReport } from "../../api/reports.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { decisionKind, formatValue } from "../../lib/format.js";
+import { downloadCsv } from "../../lib/exportCsv.js";
 import { GROUP_LABELS, colorForGroup } from "../../data/keypointGroups.js";
 import {
   PlusIcon,
@@ -43,9 +44,16 @@ function UploadView() {
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [selectedCriterion, setSelectedCriterion] = useState(null);
   const [tab, setTab] = useState("analysis"); // "analysis" | "compare"
+  // The analysis the screen is currently showing. Replaced (and the old request
+  // aborted) on every new upload or reset, so a late reply can't overwrite it.
+  const runRef = useRef(null);
 
   async function loadFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
+    runRef.current?.abort();
+    const run = new AbortController();
+    runRef.current = run;
+    const isStale = () => runRef.current !== run;
     setImage({
       url: URL.createObjectURL(file),
       name: file.name,
@@ -60,16 +68,18 @@ function UploadView() {
     setTab("analysis");
 
     try {
-      const result = await analyzeImage(file);
+      const result = await analyzeImage(file, { signal: run.signal });
+      if (isStale()) return;
       setReport(result);
       setStatus("done");
       try {
         await saveReport(file, result, user.id);
-        setSaveState("saved");
+        if (!isStale()) setSaveState("saved");
       } catch (saveErr) {
-        setSaveState(`Not saved to history: ${saveErr.message}`);
+        if (!isStale()) setSaveState(`Not saved to history: ${saveErr.message}`);
       }
     } catch (err) {
+      if (isStale()) return;
       setError(err.message);
       setStatus("error");
     }
@@ -82,6 +92,8 @@ function UploadView() {
   }
 
   function resetUpload() {
+    runRef.current?.abort();
+    runRef.current = null;
     setImage(null);
     setReport(null);
     setError(null);
@@ -404,18 +416,15 @@ function UploadView() {
                 filename={`report-${report?.id.slice(0, 8) ?? "analysis"}.pdf`}
                 disabled={!report}
               />
-              <a
-                href={
-                  report
-                    ? `/reports/${report.id}/export?format=csv`
-                    : undefined
-                }
-                download
+              <button
+                type="button"
+                disabled={!report}
+                onClick={() => downloadCsv(report)}
                 className="flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600 transition hover:bg-emerald-200"
                 aria-label="Export as CSV"
               >
                 <FileCsvIcon className="h-5 w-5" />
-              </a>
+              </button>
             </div>
           </div>
         </div>
